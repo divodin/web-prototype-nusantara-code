@@ -1,5 +1,6 @@
 export { articles, findArticle } from "./articles";
 export { ideas } from "./ideas";
+export { findPlayground, playgrounds } from "./playgrounds";
 export { findProject, projects } from "./projects";
 export { findRoadmap, roadmaps } from "./roadmaps";
 export { site } from "./site";
@@ -26,6 +27,9 @@ export type {
   IdeaProposer,
   IdeaStage,
   NavItem,
+  PlaygroundFile,
+  PlaygroundTemplate,
+  PlaygroundTemplateKind,
   ProjectContributor,
   ProjectItem,
   ProjectStatus,

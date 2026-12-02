@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Tablet & mobile responsive layout
+   ========================================================================== */
+
+@media (hover: none) {
+  .pg-tree__actions {
+    display: flex;
+    background: transparent;
+  }
+
+  .pg-tree__row--file {
+    padding-right: 72px;
+  }
+
+  .pg-tree__actions button {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .pg-brand__name,
+  .pg-brand__badge {
+    display: none;
+  }
+
+  .pg-topbar__entry {
+    max-width: 110px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pg-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .pg-topbar {
+    gap: 8px;
+    height: 46px;
+    padding: 0 8px;
+  }
+
+  .pg-topbar__project {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pg-topbar__label,
+  .pg-topbar__entry,
+  .pg-topbar__desktop {
+    display: none;
+  }
+
+  .pg-more {
+    display: block;
+  }
+
+  .pg-select {
+    width: 100%;
+    max-width: 220px;
+    height: 34px;
+    font-size: 12.5px;
+  }
+
+  .pg-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pg-icon-button--small {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pg-run {
+    width: 38px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .pg-run span {
+    display: none;
+  }
+
+  .pg-topbar__divider {
+    display: none;
+  }
+
+  .pg-mobile-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    height: 44px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--bg-card);
+  }
+
+  .pg-mobile-tabs button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 4px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pg-mobile-tabs button[aria-selected="true"],
+  .pg-mobile-tabs button.is-open {
+    border-bottom-color: var(--blue);
+    color: var(--blue-text);
+  }
+
+  .pg-mobile-tabs__badge {
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--bg-surface-alt);
+    color: var(--ink-muted);
+    font-size: 9.5px;
+    line-height: 16px;
+  }
+
+  .pg-mobile-tabs__badge.is-error {
+    background: #fee2e2;
+    color: #b42318;
+  }
+
+  .pg-shell[data-theme="dark"] .pg-mobile-tabs__badge.is-error {
+    background: #3a1d1a;
+    color: #ff9b8a;
+  }
+
+  .pg-activity {
+    display: none;
+  }
+
+  .pg-sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    width: min(320px, calc(100vw - 44px)) !important;
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.5);
+  }
+
+  .pg-sidebar__switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 8px 10px 4px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--bg-surface);
+  }
+
+  .pg-sidebar__switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pg-sidebar__switch button[aria-selected="true"] {
+    border-color: var(--border-line);
+    background: var(--bg-card);
+    color: var(--blue-text);
+  }
+
+  .pg-tree__row {
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .pg-tree__row--file {
+    padding-right: 74px;
+  }
+
+  .pg-tree__actions {
+    display: flex;
+    gap: 2px;
+    background: transparent;
+  }
+
+  .pg-tree__actions button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pg-explorer__new {
+    min-height: 40px;
+    justify-content: center;
+    font-size: 12.5px;
+  }
+
+  .pg-search__match {
+    min-height: 34px;
+    align-items: center;
+  }
+
+  .pg-sidebar-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 20, 40, 0.45);
+  }
+
+  .pg-splitter {
+    display: none;
+  }
+
+  .pg-editrow {
+    flex-direction: column;
+  }
+
+  .pg-editorpane {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pg-tabs {
+    height: 40px;
+  }
+
+  .pg-tab__close {
+    width: 28px;
+    height: 28px;
+    opacity: 0.75;
+  }
+
+  .pg-preview {
+    flex: 1 1 auto;
+    width: 100% !important;
+    border-top: 1px solid var(--border-line);
+    border-left: 0;
+  }
+
+  .pg-shell[data-mobile-view="code"] .pg-preview {
+    display: none;
+  }
+
+  .pg-shell[data-mobile-view="preview"] .pg-editorpane {
+    display: none;
+  }
+
+  .pg-shell[data-mobile-view="code"] .pg-panel,
+  .pg-shell[data-mobile-view="preview"] .pg-panel {
+    display: none;
+  }
+
+  .pg-shell[data-mobile-view="console"] .pg-editrow {
+    display: none;
+  }
+
+  .pg-shell[data-mobile-view="console"] .pg-panel {
+    flex: 1 1 auto;
+    height: auto !important;
+    border-top: 0;
+  }
+
+  .pg-panel__head {
+    height: 44px;
+    padding: 0 6px 0 8px;
+  }
+
+  .pg-panel__tab {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .pg-terminal__bar {
+    padding: 4px 8px 4px 10px;
+    font-size: 10.5px;
+  }
+
+  .pg-terminal__bar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pg-terminal__body {
+    padding: 10px;
+    font-size: 12.5px;
+  }
+
+  .pg-console {
+    font-size: 12px;
+  }
+
+  .pg-console__row {
+    grid-template-columns: 56px 38px minmax(0, 1fr);
+  }
+
+  .pg-status {
+    height: 28px;
+    font-size: 10.5px;
+  }
+
+  .pg-status__group--center,
+  .pg-status__detail {
+    display: none;
+  }
+
+  .pg-toast {
+    bottom: 40px;
+  }
+}
+
+@media (max-width: 620px) {
+  .pg-device {
+    display: none;
+  }
+
+  .pg-select {
+    max-width: 170px;
+  }
+
+  .pg-preview__body {
+    padding: 6px;
+  }
+
+  .pg-preview__actions {
+    gap: 2px;
+  }
+
+  .pg-switch span {
+    display: none;
+  }
+
+  .pg-switch {
+    height: 32px;
+    padding: 0 6px;
+  }
+
+  .pg-dialog {
+    padding: 12px;
+  }
+
+  .pg-dialog__card {
+    padding: 16px;
+  }
+
+  .pg-dialog__field input,
+  .pg-search__field input,
+  .pg-terminal__form input {
+    font-size: 16px;
+  }
+
+  .pg-dialog__button {
+    min-height: 42px;
+  }
+}

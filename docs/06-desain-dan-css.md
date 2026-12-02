@@ -24,9 +24,10 @@ footer.css
 reveal.css
 roadmap.css
 blog-detail.css
+projects.css
 ```
 
-Taruh CSS baru di file area yang sesuai (atau buat file baru dan impor di `main.tsx`), jangan mengimpor CSS acak dari dalam file komponen.
+Taruh CSS baru di file area yang sesuai (atau buat file baru dan impor di `main.tsx`), jangan mengimpor CSS acak dari dalam file komponen. Khusus `playground.css` (yang memecah gaya mini IDE ke `apps/web/src/styles/playground/`), file tersebut diimpor oleh `PlaygroundPage.tsx` agar ikut ter-code-split bersama `React.lazy`.
 
 ## Tipografi, radius, dan aksen hangat
 
@@ -68,11 +69,20 @@ Setiap file CSS mengatur breakpoint-nya sendiri di bagian bawah file agar peruba
 - **`~960px` sampai `1439px` (laptop & tablet landscape)**: `--page-gutter` memberi ruang kiri-kanan yang jelas; tinggi hero menyesuaikan viewport (`calc(100svh - 56px)`) sehingga awan kanan-kiri dan tombol CTA tetap terlihat utuh; `.about` tetap dibatasi `min(1280px, 100%)`.
 - **`<= 1120px` (tablet)**: sidebar roadmap turun ke bawah daftar tahap; `.services__grid` menjadi 1 kolom di `<= 1080px`; `.blog__layout` berubah menjadi 1 kolom di `<= 1040px`.
 - **`<= 900px` / `<= 720px` (mobile)**: seluruh grid menyusun 1 kolom, header bertumpuk rapi dengan kontrol tema tetap mudah dijangkau, padding mengecil ke skala mobile.
+- **`<= 520px` (ponsel sempit)**: enam item navigasi utama disusun sebagai grid **3×2** yang seimbang, bukan satu baris panjang yang pecah ke baris berikutnya. Pola ini mencegah label terpotong dan menjaga target sentuh tetap lega di lebar `320px`–`390px`.
 
 ## Ukuran ikon dan aset
 
 - Ikon SVG pada bagian Tentang Komunitas (`.about__icon`) memakai kotak `40x40px` dengan `padding: 9px` supaya bentuk SVG di dalamnya punya ruang napas dan tidak menempel ke sudut kotak.
 - Gambar latar CSS berada di `apps/web/src/assets`, sedangkan ikon dan ilustrasi komponen `<img>` berada di `apps/web/public/assets` dan diakses lewat `asset()`.
+- Ikon tahap roadmap memakai kotak `64x64px` dengan `object-fit: contain`. Ikon UI/UX dan Android memakai aset asli dari `assets/arsip/`, jadi bentuknya harus tetap dikenali saat diperkecil dan tidak diganti dengan placeholder.
+- Ikon stack proyek memakai tile `40x40px` dengan ikon SVG `20x20px` di dalamnya (`.stack-icons`). React, TypeScript, Vite, dan CodeMirror mengikuti warna teks aksen, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand `#F38020`/`#FBA94C` agar ketiganya langsung terbedakan.
+
+## Status, progres, dan badge
+
+- Badge stage ide memakai `.status-badge--stage-*`. Stage `dibangun` diberi latar biru penuh dengan teks putih, sedangkan `usulan`/`cari-tim` memakai latar permukaan dan border aksen.
+- Progress bar memakai `.progress-track` + `.progress-track__fill` dengan `role="progressbar"` dan `aria-valuenow`. Warna isian mengikuti `--blue`, sedangkan track memakai `--bg-surface-alt` agar tetap terbaca di mode terang maupun gelap.
+- Angka progres harus berasal dari data nyata di `@ncode/content`; jangan menaikkan persentase tanpa menambah atau menyelesaikan fitur yang sesuai.
 
 ## Aksesibilitas yang dijaga
 
@@ -85,4 +95,6 @@ Setiap file CSS mengatur breakpoint-nya sendiri di bagian bawah file agar peruba
 - [ ] Pakai token semantik di `tokens.css` (jangan hardcode hex baru tanpa alasan).
 - [ ] Uji mode terang dan mode gelap di lebar layar `1440x900`, `1366x768`, `1024x768`, dan `390x844` serta zoom `200%`.
 - [ ] Pastikan tidak ada scroll horizontal dan tidak ada teks atau ikon yang terpotong.
+- [ ] Cek badge stage, progress bar, dan ikon stack di `/proyek` pada mode terang/gelap serta lebar `390px`.
+- [ ] Cek preview Playground tetap berjalan di iframe sandbox dan panel console tidak menyebabkan overflow.
 - [ ] Pastikan fokus keyboard terlihat di beranda maupun subhalaman, dan `npm run check` lolos.

@@ -47,7 +47,7 @@ Setelah itu buka `http://localhost:5173` di browser.
 ├─ apps/
 │  └─ web/                 Aplikasi React utama
 ├─ packages/
-│  ├─ content/             Teks landing page, artikel blog, dan data roadmap
+│  ├─ content/             Teks landing page, artikel blog, roadmap, ide/proyek, dan template Playground
 │  └─ ui/                  Komponen kecil yang dipakai ulang
 ├─ docs/                   Panduan lengkap untuk anggota dan kontributor
 ├─ assets/arsip/           Aset desain lama yang tidak dipakai aplikasi
@@ -67,7 +67,16 @@ Detail setiap folder ada di [docs/04-struktur-folder.md](docs/04-struktur-folder
 | `/roadmap/web-development` | Roadmap Web Development |
 | `/roadmap/android-development` | Roadmap Android Development |
 | `/blog/:slug` | Halaman detail catatan komunitas |
+| `/proyek` | Daftar proyek, progres, dan papan ide komunitas |
+| `/proyek/:slug` | Detail proyek: kontributor, stack, progres, fitur yang belum tersedia, repo/demo |
+| `/playground` | Mini IDE di browser (Monaco Editor, multi-file, TS/React, terminal dependency, preview, console) |
 | `*` | Halaman 404 |
+
+## Fitur yang sudah berjalan
+
+- **Papan ide dan proyek:** ide punya stage (`usulan`, `cari-tim`, `dibangun`, `naik-proyek`), progres opsional, dan tautan preview. Proyek menampilkan progres, fitur yang belum tersedia, ikon stack, kontributor, serta tautan repo/demo yang tervalidasi.
+- **Playground / Mini IDE:** editor Monaco (dimuat dengan `React.lazy`), workspace multi-file (explorer, cari lintas file, tab, dialog in-app), dukungan HTML/CSS/JS, TypeScript, dan React lewat `esbuild-wasm`, terminal dependency (`npm install`/`uninstall`/`ls` tersimpan di `localStorage` dan di-resolve via `esm.sh`), ekspor/impor JSON, live preview sandbox, serta panel console dan problems. Belum ada penyimpanan server atau tautan berbagi `/playground/:id`.
+- **Tema terang/gelap:** tersimpan di `localStorage` dan mengikuti preferensi sistem saat pertama dibuka.
 
 ## Cara berkontribusi
 
@@ -89,9 +98,9 @@ Mulai baca dari [docs/README.md](docs/README.md):
 | [02: Arsitektur monorepo](docs/02-arsitektur-monorepo.md) | Yang ingin tahu kenapa foldernya dibagi tiga paket |
 | [03: Memulai](docs/03-memulai.md) | Yang baru pertama kali menjalankan project |
 | [04: Struktur folder](docs/04-struktur-folder.md) | Yang mau menambah file atau halaman baru |
-| [05: Alur aplikasi](docs/05-alur-aplikasi.md) | Yang ingin paham React, routing, dan state |
-| [06: Desain dan CSS](docs/06-desain-dan-css.md) | Yang mengurus tampilan, token, dan responsif |
-| [07: Data konten dan roadmap](docs/07-data-roadmap.md) | Yang mau mengubah teks, blog, kontak, atau roadmap |
+| [05: Alur aplikasi](docs/05-alur-aplikasi.md) | Yang ingin paham React, routing, papan ide/proyek, dan Playground |
+| [06: Desain dan CSS](docs/06-desain-dan-css.md) | Yang mengurus tampilan, token, ikon, dan responsif |
+| [07: Data konten, roadmap, proyek, dan Playground](docs/07-data-roadmap.md) | Yang mau mengubah teks, blog, kontak, roadmap, ide/proyek, atau template Playground |
 | [08: Kontribusi](docs/08-kontribusi.md) | Semua kontributor (alur branch, PR, review) |
 | [09: Deployment & CI/CD](docs/09-deployment.md) | Yang mengurus deploy Cloudflare Workers dari fork atau repo utama |
 | [10: FAQ](docs/10-faq.md) | Pertanyaan dan kendala yang sering ditemui |

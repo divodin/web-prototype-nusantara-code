@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Preview pane, device presets, iframe frame, and build error overlay
+   ========================================================================== */
+
+.pg-preview {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--border-line);
+  background: var(--bg-surface);
+}
+
+.pg-panel__head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--border-line);
+  background: var(--bg-card);
+}
+
+.pg-preview__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pg-preview__status {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.pg-preview__status.is-live {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pg-preview__status.is-building {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pg-preview__status.is-error {
+  background: #fee2e2;
+  color: #b42318;
+}
+
+.pg-preview__status.is-stale {
+  background: var(--bg-surface-alt);
+  color: var(--ink-muted);
+}
+
+.pg-shell[data-theme="dark"] .pg-preview__status.is-live {
+  background: #10352b;
+  color: #6ee7b7;
+}
+
+.pg-shell[data-theme="dark"] .pg-preview__status.is-building {
+  background: #3a2f0d;
+  color: #ffd23f;
+}
+
+.pg-shell[data-theme="dark"] .pg-preview__status.is-error {
+  background: #3a1d1a;
+  color: #ff9b8a;
+}
+
+.pg-preview__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pg-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-switch input {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--blue);
+}
+
+.pg-device {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--border-line);
+  border-radius: 7px;
+  background: var(--bg-surface);
+}
+
+.pg-device button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.pg-device button:hover {
+  color: var(--ink);
+}
+
+.pg-device button.is-active {
+  background: var(--bg-card);
+  color: var(--blue-text);
+  box-shadow: 0 1px 2px rgba(16, 44, 88, 0.14);
+}
+
+.pg-progress {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  background-size: 40% 100%;
+  animation: pg-progress 1.1s linear infinite;
+}
+
+@keyframes pg-progress {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+.pg-preview__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+  background: var(--bg-surface-alt);
+}
+
+.pg-preview__frame-wrap {
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 12px 32px -22px rgba(16, 44, 88, 0.5);
+  transition: width 0.18s ease;
+}
+
+.pg-preview__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--white);
+}
+
+.pg-preview__error {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  background: var(--bg-error);
+  box-shadow: var(--shadow-soft);
+}
+
+.pg-preview__error > svg {
+  flex: 0 0 auto;
+  color: var(--ink-error);
+}
+
+.pg-preview__error strong {
+  display: block;
+  color: var(--ink-error);
+  font-size: 12px;
+}
+
+.pg-preview__error p {
+  margin: 2px 0 8px;
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pg-preview__error button {
+  padding: 5px 10px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

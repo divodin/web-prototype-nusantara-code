@@ -206,6 +206,12 @@
   color: var(--accent-text);
 }
 
+.status-badge--stage-dibangun {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--white);
+}
+
 .status-badge--uji-coba,
 .status-badge--stage-usulan {
   border-color: var(--sun);
@@ -275,6 +281,115 @@
   color: var(--ink-muted);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stack-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-icons li {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  background: var(--bg-surface-alt);
+  color: var(--accent-text);
+}
+
+.stack-icons svg {
+  width: 20px;
+  height: 20px;
+}
+
+.project-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-progress__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-progress__value {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-line);
+}
+
+.progress-track__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--blue-text));
+  transition: width 0.35s var(--ease-smooth);
+}
+
+.project-detail__subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.missing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.missing-list li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.missing-list li::before {
+  content: "";
+  position: absolute;
+  top: 0.65em;
+  left: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 2px var(--bg-card);
+}
+
 .project-card__cta {
   display: inline-flex;
   align-items: center;
@@ -312,6 +427,32 @@
   font-weight: 800;
   line-height: 1.35;
   color: var(--ink);
+}
+
+.idea-card__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  background: var(--bg-surface-alt);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.idea-card__preview a {
+  font-weight: 700;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.idea-card__preview a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .idea-card__block {

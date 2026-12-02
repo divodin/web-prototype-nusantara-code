@@ -3,6 +3,7 @@ import type { ProjectStatus } from "@ncode/content";
 import { Link, useParams } from "react-router-dom";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
+import { StackList } from "../components/StackList";
 import { usePageMeta } from "../hooks/usePageMeta";
 import {
   formatDateId,
@@ -111,18 +112,72 @@ export function ProjectDetailPage() {
 
             <section
               className="project-detail__section"
-              aria-labelledby="project-stack-title"
+              aria-labelledby="project-progress-title"
             >
-              <h2 id="project-stack-title">Teknologi yang dipakai</h2>
-              <ul
-                className="tag-list"
-                aria-label={`Teknologi ${project.title}`}
+              <div className="project-progress__head">
+                <h2 id="project-progress-title">Progres pengerjaan</h2>
+                <span className="project-progress__value">
+                  {project.progress}%
+                </span>
+              </div>
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-label={`Progres ${project.title}`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={project.progress}
               >
-                {project.stack.map((item) => (
-                  <li key={item}>{item}</li>
+                <span
+                  className="progress-track__fill"
+                  style={{ width: `${project.progress}%` }}
+                />
+              </div>
+              <p className="project-detail__text">
+                Angka ini merangkum fitur inti yang sudah bisa dicoba publik.
+                Sisanya masih dalam rencana dan belum kami klaim selesai.
+              </p>
+
+              <h3 className="project-detail__subtitle">
+                Fitur yang belum tersedia
+              </h3>
+              <ul className="missing-list">
+                {project.missingFeatures.map((feature) => (
+                  <li key={feature}>{feature}</li>
                 ))}
               </ul>
             </section>
+
+            <section
+              className="project-detail__section"
+              aria-labelledby="project-stack-title"
+            >
+              <h2 id="project-stack-title">Teknologi yang dipakai</h2>
+              <StackList
+                names={project.stack}
+                label={`Teknologi ${project.title}`}
+              />
+            </section>
+
+            {project.playgroundUrl ? (
+              <section
+                className="project-detail__section"
+                aria-labelledby="project-playground-title"
+              >
+                <h2 id="project-playground-title">Coba versi awalnya</h2>
+                <p className="project-detail__text">
+                  Editor HTML, CSS, dan JavaScript sudah bisa dibuka langsung
+                  di browser. Fiturnya masih terbatas dan kode belum tersimpan
+                  di server.
+                </p>
+                <Link
+                  className="button-link button-link--secondary"
+                  to={project.playgroundUrl}
+                >
+                  Buka Playground
+                </Link>
+              </section>
+            ) : null}
 
             {originIdea ? (
               <section

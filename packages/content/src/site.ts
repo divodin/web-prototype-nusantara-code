@@ -13,6 +13,7 @@ export const site: SiteContent = {
     { id: "about", label: "Tentang" },
     { id: "roadmap", label: "Roadmap" },
     { id: "proyek", label: "Proyek", href: "/proyek" },
+    { id: "playground", label: "Playground", href: "/playground" },
     { id: "contact", label: "Kontak" },
   ],
   hero: {

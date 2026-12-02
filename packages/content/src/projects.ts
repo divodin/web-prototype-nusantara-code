@@ -12,6 +12,12 @@ export const projects: ProjectItem[] = [
       "Fokus berikutnya adalah menambah papan ide dan daftar proyek berjalan seperti yang sedang kamu lihat, lengkap dengan tautan repository dan demo bila sudah tersedia.",
     ],
     status: "berjalan",
+    progress: 78,
+    missingFeatures: [
+      "Penyimpanan dan berbagi snippet Playground lewat tautan (/playground/:id)",
+      "CMS dan halaman admin untuk moderasi ide tanpa pull request",
+      "Unggah screenshot proyek lewat Cloudflare R2",
+    ],
     stack: ["React", "TypeScript", "Vite", "Cloudflare Workers"],
     contributors: [
       {
@@ -21,6 +27,7 @@ export const projects: ProjectItem[] = [
     ],
     repoUrl:
       "https://github.com/divodin/web-prototype-nusantara-code",
+    playgroundUrl: "/playground",
     updatedAt: "2026-12-02",
   },
 ];

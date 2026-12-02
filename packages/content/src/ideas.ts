@@ -7,15 +7,17 @@ export const ideas: IdeaItem[] = [
     problem:
       "Pemula sering berhenti di langkah instalasi sebelum sempat mencoba HTML, CSS, dan JavaScript. Materi roadmap juga belum punya tempat latihan langsung.",
     proposedSolution:
-      "Editor kode multi-file sederhana dengan live preview dan panel console, dimulai dari iframe sandbox tanpa backend. Snippet bisa dibagikan lewat tautan setelah tahap penyimpanan siap.",
-    stage: "cari-tim",
+      "Mini IDE di browser dengan Monaco Editor, explorer multi-file, TypeScript/React lewat esbuild-wasm, terminal dependency berbasis localStorage, live preview sandbox, console, dan problems. Snippet bisa dibagikan lewat tautan setelah tahap penyimpanan server siap.",
+    stage: "dibangun",
+    progress: 85,
     neededRoles: ["UI/UX Design", "Frontend"],
-    suggestedStack: ["React", "TypeScript", "CodeMirror 6"],
+    suggestedStack: ["React", "TypeScript", "Monaco Editor", "esbuild-wasm"],
     proposer: {
       name: "Tim Nusantara Code",
     },
     discussionUrl:
       "https://github.com/divodin/web-prototype-nusantara-code/issues",
+    previewUrl: "/playground",
   },
   {
     slug: "cms-komunitas-ringan",

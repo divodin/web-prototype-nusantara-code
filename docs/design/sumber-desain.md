@@ -49,6 +49,21 @@ apps/web/public/assets/roadmap/step-web-01.svg  ... step-web-06.svg
 apps/web/public/assets/roadmap/step-android-01.svg ... step-android-04.svg
 ```
 
+Ikon UI/UX dan Android sempat memakai placeholder bentuk sederhana. Sekarang delapan file tersebut sudah diganti dengan aset asli dari `assets/arsip/` agar sesuai desain awal:
+
+| File tujuan | Aset sumber |
+| --- | --- |
+| `step-uiux-01.svg` | `assets/arsip/Group 3.svg` |
+| `step-uiux-02.svg` | `assets/arsip/Group 7.svg` |
+| `step-uiux-03.svg` | `assets/arsip/Group 2.svg` |
+| `step-uiux-04.svg` | `assets/arsip/Group 4.svg` |
+| `step-android-01.svg` | `assets/arsip/Vector 7.svg` |
+| `step-android-02.svg` | `assets/arsip/Vector 8.svg` |
+| `step-android-03.svg` | `assets/arsip/Vector 5.svg` |
+| `step-android-04.svg` | `assets/arsip/Group 9.svg` |
+
+Ikon stack proyek tidak memakai file gambar terpisah. `StackIcon.tsx` merender SVG inline; React/TypeScript/Vite memakai gaya outline, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand supaya mudah dibedakan.
+
 ## Identitas visual yang dijaga
 
 - Kontras biru-putih dengan dukungan mode terang dan gelap (`tokens.css`) serta aksen kuning hangat `#ffd23f` (`--sun`) sebagai warna sorotan komunitas.

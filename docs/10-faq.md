@@ -1,14 +1,29 @@
 # 10: FAQ
 
-### Di mana saya mengubah teks website, artikel blog, atau link kontak?
+### Di mana saya mengubah teks website, artikel blog, ide/proyek, atau link kontak?
 
 Semua data konten ada di `packages/content/src`:
 
 - `site.ts` untuk teks landing page dan `site.contact.channelUrl` (link Discord/WhatsApp/form komunitas).
 - `articles.ts` untuk isi catatan blog (`/blog/:slug`).
 - `roadmaps.ts` untuk daftar roadmap dan langkah belajarnya.
+- `ideas.ts` untuk papan ide, stage, dan progres ide.
+- `projects.ts` untuk daftar proyek, progres, fitur yang belum tersedia, stack, dan kontributor.
+- `playgrounds/` untuk starter template Playground.
 
 Komponen React di `apps/web` hanya bertugas menampilkan data tersebut.
+
+### Bagaimana cara memperbarui progres proyek atau ide?
+
+Ubah field `progress` di `packages/content/src/projects.ts` atau `packages/content/src/ideas.ts`, lalu sesuaikan `missingFeatures` pada perubahan yang sama. Untuk ide yang sudah punya versi awal, pakai stage `dibangun` dan isi `previewUrl` (misalnya `/playground`). Kalau ide sudah resmi menjadi proyek, ubah stage menjadi `naik-proyek` agar tidak lagi tampil di papan ide. Angka progres harus mencerminkan fitur yang benar-benar sudah bisa dipakai.
+
+### Kenapa Playground belum punya simpan ke server atau tautan berbagi?
+
+Playground saat ini berjalan 100% di browser memakai **Monaco Editor** dan **`esbuild-wasm`** (termasuk dukungan multi-file, TypeScript/React, serta terminal dependency ke `package.json` yang tersimpan di `localStorage`). Penyimpanan snippet ke server Cloudflare D1 dan tautan berbagi `/playground/:id` belum dibuat karena membutuhkan API backend Fase 2, dan tetap tercatat di `missingFeatures` proyek.
+
+### Kenapa ikon Cloudflare Workers, D1, dan R2 berwarna oranye?
+
+Ketiganya memakai warna brand Cloudflare (`#F38020` dan `#FBA94C`) supaya langsung dikenali sebagai layanan Cloudflare, bukan tercampur dengan ikon outline React/TypeScript/Vite. Ikon ini dirender oleh `StackIcon.tsx`, sementara nama teknologinya tetap tersedia lewat tooltip dan pembaca layar.
 
 ### Kenapa folder paket dipisah jadi `packages/content` dan `packages/ui`?
 
@@ -40,7 +55,7 @@ Sebelumnya semua gaya landing page berkumpul di satu file `home.css` sepanjang l
 
 Gunakan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang sudah disiapkan di repo ini. Cukup pasang `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` di Secrets repo fork milikmu, lalu setiap perubahan yang lolos PR dan di-merge ke `main` akan otomatis ter-deploy ke Cloudflare Workers. Penjelasan lengkapnya ada di [09: Deployment & CI/CD](09-deployment.md).
 
-### Bagaimana kalau halaman roadmap atau blog 404 saat di-refresh?
+### Bagaimana kalau halaman roadmap, blog, proyek, atau Playground 404 saat di-refresh?
 
 Itu tanda server lokal/hosting belum dikonfigurasi untuk SPA fallback. Saat development (`npm run dev`), Vite otomatis menangani ini. Di Cloudflare Workers, pastikan `"not_found_handling": "single-page-application"` tetap ada di `wrangler.jsonc`.
 

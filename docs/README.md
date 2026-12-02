@@ -14,7 +14,7 @@ Kalau baru pertama kali buka repo ini:
 Kalau sudah bisa menjalankan aplikasinya dan mau ikut kontribusi:
 
 1. [08: Kontribusi](08-kontribusi.md)
-2. [06: Desain dan CSS](06-desain-dan-css.md) atau [07: Data konten dan roadmap](07-data-roadmap.md)
+2. [06: Desain dan CSS](06-desain-dan-css.md) atau [07: Data konten, roadmap, proyek, dan Playground](07-data-roadmap.md)
 3. [12: Rencana belajar](12-rencana-belajar.md)
 
 Kalau mengurus rilis atau fork CI/CD:
@@ -30,9 +30,9 @@ Kalau mengurus rilis atau fork CI/CD:
 | [02: Arsitektur monorepo](02-arsitektur-monorepo.md) | Cara kerja npm workspaces dan batas antar paket |
 | [03: Memulai](03-memulai.md) | Instalasi, perintah npm, dan solusi kendala umum |
 | [04: Struktur folder](04-struktur-folder.md) | Peta folder lengkap dan tempat menaruh file baru |
-| [05: Alur aplikasi](05-alur-aplikasi.md) | Routing, komponen, state carousel, blog, dan kontak |
-| [06: Desain dan CSS](06-desain-dan-css.md) | Design token, CSS modular per section, breakpoint, dan aksesibilitas |
-| [07: Data konten dan roadmap](07-data-roadmap.md) | Skema konten, cara menambah artikel, mengisi link kontak, dan roadmap |
+| [05: Alur aplikasi](05-alur-aplikasi.md) | Routing, papan ide/proyek, Playground, carousel, blog, dan kontak |
+| [06: Desain dan CSS](06-desain-dan-css.md) | Design token, CSS modular, ikon stack/roadmap, breakpoint, dan aksesibilitas |
+| [07: Data konten, roadmap, proyek, dan Playground](07-data-roadmap.md) | Skema konten, artikel, kontak, roadmap, ide/proyek, dan template Playground |
 | [08: Kontribusi](08-kontribusi.md) | Alur wajib branch baru, Pull Request, dan review sebelum merge ke `main` |
 | [09: Deployment & CI/CD](09-deployment.md) | Setup Cloudflare Workers dan GitHub Actions untuk repo fork maupun utama |
 | [10: FAQ](10-faq.md) | Jawaban dari pertanyaan yang paling sering muncul |

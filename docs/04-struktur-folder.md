@@ -31,10 +31,14 @@
 │     │  ├─ components/
 │     │  │  ├─ home/          komponen per bagian landing page
 │     │  │  ├─ layout/        SiteHeader.tsx dan SiteFooter.tsx
+│     │  │  ├─ playground/    komponen UI mini IDE (ActivityBar, BottomPanel, Dialog, EditorPane, FileExplorer, PreviewPane, SearchPanel, TerminalPanel, dll.)
+│     │  │  ├─ StackIcon.tsx   pemetaan nama teknologi ke ikon SVG
+│     │  │  ├─ StackList.tsx   daftar stack berbasis ikon
 │     │  │  └─ ScrollManager.tsx
-│     │  ├─ hooks/            useActiveSection.ts, useCarousel.ts, usePageMeta.ts
+│     │  ├─ hooks/            useActiveSection.ts, useDialog.ts, usePageMeta.ts, usePlaygroundShortcuts.ts, usePlaygroundUi.ts, usePreviewRunner.ts, useProjectActions.ts, useRevealInOut.ts, useTerminal.ts, useTheme.ts
 │     │  ├─ lib/              asset.ts, display.ts
-│     │  ├─ pages/            HomePage.tsx, RoadmapPage.tsx, BlogPage.tsx, ProjectsPage.tsx, ProjectDetailPage.tsx, NotFoundPage.tsx
+│     │  ├─ pages/            HomePage.tsx, RoadmapPage.tsx, BlogPage.tsx, ProjectsPage.tsx, ProjectDetailPage.tsx, PlaygroundPage.tsx, NotFoundPage.tsx
+│     │  ├─ playground/       engine Playground (dependencies.ts, esbuild.ts, helpers.ts, monaco.ts, packageJson.ts, paths.ts, preview.ts, previewHtml.ts, storage.ts, terminal.ts, types.ts, viewport.ts)
 │     │  ├─ styles/
 │     │  │  ├─ tokens.css
 │     │  │  ├─ header.css
@@ -45,8 +49,11 @@
 │     │  │  ├─ blog.css
 │     │  │  ├─ blog-detail.css
 │     │  │  ├─ projects.css
+│     │  │  ├─ playground.css barrel yang mengimpor stylesheet modular di styles/playground/
+│     │  │  ├─ playground/    shell.css, sidebar.css, editor.css, preview.css, panel.css, overlays.css, responsive.css
 │     │  │  ├─ contact.css
 │     │  │  ├─ footer.css
+│     │  │  ├─ reveal.css
 │     │  │  └─ roadmap.css
 │     │  ├─ App.tsx
 │     │  └─ main.tsx
@@ -56,7 +63,7 @@
 │     └─ vite.config.ts
 ├─ packages/
 │  ├─ content/
-│  │  └─ src/                 index.ts, site.ts, roadmaps.ts, articles.ts, ideas.ts, projects.ts, types.ts
+│  │  └─ src/                 index.ts, site.ts, roadmaps.ts, articles.ts, ideas.ts, projects.ts, playgrounds/, types.ts
 │  └─ ui/
 │     └─ src/                 ArrowIcon.tsx, Eyebrow.tsx, IconSlot.tsx, LineBreaks.tsx, SectionTitle.tsx, cx.ts
 ├─ docs/                      dokumentasi tim
@@ -69,6 +76,8 @@
 └─ tsconfig.base.json
 ```
 
+Ikon tahap roadmap di `apps/web/public/assets/roadmap/` memakai aset SVG asli. Sebagian ikon UI/UX dan Android diambil dari `assets/arsip/` supaya tampilannya sesuai desain awal, bukan placeholder. Ikon stack proyek dirender oleh `StackIcon.tsx` (termasuk logo Cloudflare Workers, D1, dan R2), sedangkan namanya tetap tersedia lewat `title` dan teks pembaca layar di `StackList.tsx`.
+
 ## Mau ubah sesuatu? Cek tabel ini dulu
 
 | Kebutuhan | Lokasi file |
@@ -78,6 +87,7 @@
 | Tambah atau edit catatan/artikel blog | `packages/content/src/articles.ts` |
 | Tambah atau edit proyek komunitas | `packages/content/src/projects.ts` |
 | Tambah atau edit ide di papan ide | `packages/content/src/ideas.ts` |
+| Tambah atau edit template Playground | `packages/content/src/playgrounds/` (daftar ekspor di `index.ts`) |
 | Tambah tahap atau jalur roadmap baru | `packages/content/src/roadmaps.ts` |
 | Tambah komponen khusus landing page | `apps/web/src/components/home/` |
 | Tambah komponen UI bersama bebas data | `packages/ui/src/` lalu ekspor di `index.ts` |
@@ -92,7 +102,7 @@
 | Jenis | Gaya | Contoh |
 | --- | --- | --- |
 | Komponen React | PascalCase | `DiscoverCard.tsx`, `BlogPage.tsx` |
-| Hook | camelCase diawali `use` | `useCarousel.ts` |
+| Hook | camelCase diawali `use` | `useRevealInOut.ts` |
 | File CSS | kebab-case per area | `hero.css`, `blog-detail.css` |
 | Kelas CSS | BEM sederhana | `.post__title`, `.contact__topic` |
 | Data konten | camelCase | `site`, `roadmaps`, `articles` |

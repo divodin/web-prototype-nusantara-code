@@ -7,7 +7,7 @@ Monorepo berarti kita menaruh beberapa paket yang saling berkaitan di satu repos
 | Paket | Lokasi | Tugas utamanya |
 | --- | --- | --- |
 | `@ncode/web` | `apps/web` | Aplikasi React yang di-build dan di-deploy ke Cloudflare Workers |
-| `@ncode/content` | `packages/content` | Data konten, artikel blog, kontak, dan tipe TypeScript (bebas React) |
+| `@ncode/content` | `packages/content` | Data konten, artikel blog, kontak, roadmap, ide/proyek, template Playground, dan tipe TypeScript (bebas React) |
 | `@ncode/ui` | `packages/ui` | Komponen UI kecil yang bebas data |
 
 Semua paket ini terhubung lewat **npm workspaces** di `package.json` root:
@@ -24,7 +24,7 @@ Begitu kamu menjalankan `npm install` di root repo, npm memasang seluruh depende
 
 ### `packages/content`
 
-Semua teks, daftar artikel, tautan kontak, dan tahapan roadmap disimpan di sini. Dengan pemisahan ini:
+Semua teks, daftar artikel, tautan kontak, tahapan roadmap, data ide/proyek komunitas, dan starter template Playground disimpan di sini. Dengan pemisahan ini:
 
 - tim penulis konten bisa mengubah teks tanpa menyentuh JSX atau CSS,
 - struktur data dijaga oleh TypeScript sehingga field yang kelupaan langsung ketahuan,
@@ -47,8 +47,8 @@ Berisi komponen presentasional kecil yang tidak bergantung pada data website:
 
 Di sinilah semuanya dirakit:
 
-- halaman landing, roadmap, detail blog, dan 404,
-- hook untuk carousel, active section, dan meta tab browser,
+- halaman landing, roadmap, detail blog, papan ide/proyek, detail proyek, Playground, dan 404,
+- hook untuk carousel tab, active section, reveal animasi, tema, dan meta tab browser,
 - CSS modular per section,
 - aset gambar dan ikon.
 

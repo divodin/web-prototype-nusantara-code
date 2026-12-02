@@ -9,7 +9,7 @@ const sectionIds = site.nav
   .map((item) => item.id);
 
 interface SiteHeaderProps {
-  variant?: "home" | "roadmap" | "blog" | "projects";
+  variant?: "home" | "roadmap" | "blog" | "projects" | "playground";
 }
 
 function ThemeIcon({ isDark }: { isDark: boolean }) {
@@ -52,9 +52,8 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
   const isDark = theme === "dark";
   const toggleLabel = isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap";
   const location = useLocation();
-  const isProjectsPage =
-    location.pathname === "/proyek" ||
-    location.pathname.startsWith("/proyek/");
+  const isRouteActive = (href: string) =>
+    location.pathname === href || location.pathname.startsWith(`${href}/`);
 
   return (
     <header className="site-header">
@@ -66,8 +65,8 @@ export function SiteHeader({ variant = "home" }: SiteHeaderProps) {
         <nav className="site-nav" aria-label="Navigasi utama">
           {site.nav.map((item) => {
             const isRouteItem = Boolean(item.href);
-            const isActive = isRouteItem
-              ? isProjectsPage
+            const isActive = item.href
+              ? isRouteActive(item.href)
               : !isSubpage && activeSection === item.id;
 
             let current: "page" | "location" | undefined;

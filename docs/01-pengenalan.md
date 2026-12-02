@@ -4,11 +4,15 @@
 
 Nusantara Code adalah website komunitas belajar teknologi. Lewat web ini, teman-teman bisa lihat jalur belajar (roadmap) yang sesuai minat, membaca catatan komunitas, lalu ikut terlibat di proyek bareng.
 
-Secara garis besar ada tiga jenis halaman:
+Secara garis besar ada lima kelompok halaman:
 
 1. **Landing page (`/`)**: halaman utama berisi hero, carousel kegiatan, perkenalan komunitas, daftar roadmap, catatan blog, dan bagian kontak.
 2. **Halaman roadmap (`/roadmap/:slug`)**: detail langkah belajar untuk UI/UX Design, Web Development, dan Android Development.
 3. **Halaman catatan blog (`/blog/:slug`)**: bacaan ringkas seputar cara mulai proyek, alur kolaborasi Git, dan cara memilih roadmap.
+4. **Papan ide dan daftar proyek (`/proyek`, `/proyek/:slug`)**: etalase proyek komunitas, progres pengerjaan, fitur yang belum tersedia, serta ide yang masih mencari tim atau sedang dibangun.
+5. **Playground (`/playground`)**: mini IDE di browser dengan Monaco Editor, explorer multi-file, TypeScript/React (`esbuild-wasm`), terminal dependency (`localStorage`), preview sandbox, panel console/problems, dan ekspor/impor JSON, supaya anggota bisa langsung mencoba tanpa instalasi lokal.
+
+Alamat yang tidak dikenal diarahkan ke halaman 404.
 
 ## Kenapa dibuat sebagai monorepo React?
 
@@ -41,7 +45,7 @@ Repo ini sengaja dirapikan seperti proyek tim kecil supaya siapa pun yang bergab
 
 ```text
 apps/web           aplikasi React utama yang dilihat pengunjung
-packages/content   data teks, artikel blog, kontak, dan roadmap
+packages/content   data teks, artikel blog, kontak, roadmap, ide/proyek, dan template Playground
 packages/ui        komponen kecil: ArrowIcon, IconSlot, Eyebrow, SectionTitle
 docs               panduan kerja dan catatan teknis tim
 assets/arsip       arsip aset desain lama yang tidak dibundel ke aplikasi

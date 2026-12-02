@@ -98,7 +98,9 @@ Reviewer membaca kode sekaligus mencoba aplikasinya jika perlu. Hal yang biasany
 
 - perubahan sesuai tujuan PR dan tidak melebar ke mana-mana,
 - file diletakkan di tempat yang semestinya (konten di `packages/content`, komponen umum di `packages/ui`, styling di file CSS section yang tepat),
-- tampilan aman di desktop, laptop (`1366px`), dan mobile (`390px`),
+- tampilan aman di desktop, laptop (`1366px`), dan mobile (`390px`/`320px` bila menyentuh navigasi),
+- data ide/proyek tetap jujur: `progress`, `missingFeatures`, dan `stage` sesuai kondisi sebenarnya,
+- perubahan Playground tidak membuka akses ke sesi aplikasi (iframe tetap `sandbox` tanpa `allow-same-origin`),
 - pengecekan `npm run check` di CI hijau.
 
 Saat memberi atau menerima masukan:
@@ -122,5 +124,6 @@ Sebuah pekerjaan siap di-merge ke `main` kalau:
 - [ ] `npm run check` lolos secara lokal dan di CI Pull Request.
 - [ ] Tampilan sudah dicek di laptop/desktop dan mobile jika menyentuh UI.
 - [ ] Tidak ada `console.log` atau file sementara yang ikut ter-commit.
-- [ ] Dokumentasi diperbarui jika struktur atau cara pakai ikut berubah.
+- [ ] Dokumentasi diperbarui jika struktur, data, rute, atau cara pakai ikut berubah.
+- [ ] `progress`, `missingFeatures`, dan stage ide/proyek konsisten dengan fitur yang benar-benar sudah ada.
 - [ ] Sudah direview dan disetujui sebelum merge ke `main`.

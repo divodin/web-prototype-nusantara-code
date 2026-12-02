@@ -2,6 +2,17 @@
 
 Dokumen ini merancang fitur baru untuk menampung **ide proyek**, **proyek yang sedang berjalan**, lengkap dengan tautan **demo**, **repository**, daftar **anggota yang mengerjakan**, dan **tech stack** yang dipakai.
 
+## Status implementasi
+
+Per Desember 2026, **Fase 1 sudah berjalan** di aplikasi:
+
+- Rute `/proyek`, `/proyek/:slug`, dan `/playground` sudah aktif.
+- Papan ide memakai stage `usulan`, `cari-tim`, `dibangun`, dan `naik-proyek`. Ide berstage `dibangun` bisa menampilkan `progress` dan `previewUrl`.
+- Halaman proyek menampilkan `progress`, `missingFeatures`, ikon stack, kontributor, serta tautan repo/demo yang tervalidasi. Proyek juga bisa menautkan `playgroundUrl`.
+- Playground sudah berkembang ke versi mini IDE di browser: Monaco Editor (dimuat lewat `React.lazy`), workspace multi-file (explorer, cari lintas file, dialog in-app), dukungan HTML/CSS/JS, TypeScript, dan React via `esbuild-wasm`, 6 starter template, terminal dependency (`npm install` ke `package.json` di `localStorage` + `esm.sh`), ekspor/impor JSON, live preview sandbox, console, dan problems.
+
+**Belum diimplementasikan:** Fase 2 CMS (D1 + R2 + `/admin`), penyimpanan snippet ke server, dan tautan berbagi `/playground/:id`. Rencana di bawah tetap menjadi arah pengembangan berikutnya, dengan catatan perbedaan di bagian terkait.
+
 ## Latar belakang & tujuan
 
 Selama ini website Nusantara Code baru menampilkan jalur belajar (`Roadmap`) dan catatan panduan (`Blog`). Pengunjung belum bisa melihat apa yang sedang dikerjakan anggota, ide apa yang terbuka untuk dikerjakan bareng, atau di mana melihat hasil jadi serta kode sumbernya.
@@ -29,11 +40,13 @@ Dipakai untuk gagasan yang masih dalam tahap diskusi atau mencari tim awal.
 | `title` | `string` | Judul singkat ide proyek |
 | `problem` | `string` | Masalah nyata yang ingin diselesaikan |
 | `proposedSolution` | `string` | Gambaran solusi atau fitur versi pertama |
-| `stage` | `"usulan" \| "cari-tim" \| "naik-proyek"` | Status ide saat ini |
+| `stage` | `"usulan" \| "cari-tim" \| "dibangun" \| "naik-proyek"` | Status ide saat ini |
+| `progress` | `number` (opsional) | Progres pembuatan `0`–`100`, ditampilkan sebagai progress bar |
 | `neededRoles` | `string[]` | Peran yang dicari, mis. `["UI/UX", "Frontend", "Backend"]` |
 | `suggestedStack` | `string[]` | Usulan teknologi awal (opsional, belum mengikat) |
 | `proposer` | `{ name: string; github?: string }` | Pengusul ide |
 | `discussionUrl` | `string` | Tautan issue/diskusi GitHub (opsional bila belum ada) |
+| `previewUrl` | `string` | Tautan versi awal (opsional), mis. `/playground` |
 
 ### 2. Entitas Proyek (`ProjectItem`)
 
@@ -46,10 +59,13 @@ Dipakai untuk ide yang sudah mulai dikerjakan atau sudah punya hasil rilis.
 | `summary` | `string` | Penjelasan singkat 1-2 kalimat tentang apa yang dibuat |
 | `description` | `string[]` | Penjelasan lebih lengkap untuk halaman detail proyek |
 | `status` | `"berjalan" \| "uji-coba" \| "selesai"` | Status pengerjaan proyek |
+| `progress` | `number` | Progres pengerjaan `0`–`100`, ditampilkan sebagai progress bar |
+| `missingFeatures` | `string[]` | Fitur yang belum tersedia, ditampilkan terbuka di halaman detail |
 | `stack` | `string[]` | Teknologi yang dipakai, mis. `["React", "TypeScript", "Vite", "Cloudflare Workers"]` |
 | `contributors` | `ProjectContributor[]` | Daftar orang yang mengerjakan beserta perannya |
 | `repoUrl` | `string` | Tautan repository GitHub (wajib untuk proyek aktif) |
 | `demoUrl` | `string` | Tautan demo online (boleh kosong jika belum deploy) |
+| `playgroundUrl` | `string` | Tautan versi awal di Playground (opsional) |
 | `originIdeaSlug` | `string` | Referensi ke `IdeaItem.slug` asal (opsional) |
 | `updatedAt` | `string` | Tanggal pembaruan terakhir (`YYYY-MM-DD`) |
 
@@ -73,14 +89,14 @@ Tambahkan rute baru di `apps/web/src/App.tsx`:
 
 - `/proyek`: halaman indeks yang berisi dua tab atau dua bagian jelas:
   - **Proyek Berjalan:** menampilkan proyek berstatus `berjalan`, `uji-coba`, dan `selesai`, lengkap dengan filter berdasarkan **status** dan **stack / bidang**.
-  - **Papan Ide:** menampilkan ide berstatus `usulan` dan `cari-tim`, beserta peran yang dibutuhkan dan tombol arah untuk ikut diskusi atau gabung ke tim.
-- `/proyek/:slug`: halaman detail satu proyek (mirip pola `BlogPage.tsx` di `/blog/:slug`) yang memuat deskripsi lengkap, daftar kontributor + peran, stack, tautan **Buka Repository**, dan **Buka Demo** (atau keterangan jujur `"Demo belum tersedia"` bila `demoUrl` masih kosong).
+  - **Papan Ide:** menampilkan ide berstatus `usulan`, `cari-tim`, dan `dibangun`, beserta peran yang dibutuhkan, progres (bila ada), dan tombol arah untuk ikut diskusi, membuka preview, atau gabung ke tim. Ide `naik-proyek` disembunyikan karena sudah menjadi proyek.
+- `/proyek/:slug`: halaman detail satu proyek (mirip pola `BlogPage.tsx` di `/blog/:slug`) yang memuat deskripsi lengkap, daftar kontributor + peran, stack, progres, fitur yang belum tersedia, tautan **Buka Repository**, **Buka Demo** (atau keterangan jujur `"Demo belum tersedia"` bila `demoUrl` masih kosong), dan **Coba versi awalnya** bila `playgroundUrl` diisi.
 
 ### 2. Ringkasan di Landing Page (`/`)
 
 Agar pengunjung baru langsung tahu ada ide dan proyek nyata tanpa membuat halaman beranda penuh sesak:
 
-- **Navigasi (`SiteHeader.tsx` & `packages/content/src/site.ts`):** tambahkan item menu `Proyek` ke rute `/proyek` hanya setelah halaman `/proyek` selesai dibuat (tidak memasang tautan menu ke halaman yang belum ada).
+- **Navigasi (`SiteHeader.tsx` & `packages/content/src/site.ts`):** item menu `Proyek` dan `Playground` sudah terpasang dan mengarah ke rute yang memang ada.
 - **Section `Discover` / `Tentang`:** bisa menambahkan tautan langsung menuju `/proyek` atau menyambungkan bagian `Contact` (`Kontribusi Repo` / `Ajukan Ide`) dengan topik pengajuan ide baru.
 - **Aturan tampilan kartu:** tampilkan data yang benar-benar ada. Hindari angka statistik palsu, avatar/nama fiktif, atau tombol demo palsu jika proyeknya memang belum di-deploy.
 
@@ -96,9 +112,9 @@ Agar pengunjung baru langsung tahu ada ide dan proyek nyata tanpa membuat halama
 
 Mengacu pada struktur monorepo di `docs/04-struktur-folder.md` dan konfigurasi hosting di `docs/09-deployment.md`, fitur ini dibagi menjadi dua fase agar langsung bisa dipakai tanpa menunggu infrastruktur rumit.
 
-### Fase 1: Data di `@ncode/content` + Alur Pull Request (Direkomendasikan untuk mulai)
+### Fase 1: Data di `@ncode/content` + Alur Pull Request (sudah berjalan)
 
-Semua data ide dan proyek disimpan di file TypeScript (`packages/content/src/projects.ts` [baru] dan `packages/content/src/ideas.ts` [baru]), lalu diekspor melalui `packages/content/src/index.ts`.
+Semua data ide dan proyek disimpan di file TypeScript (`packages/content/src/projects.ts` dan `packages/content/src/ideas.ts`), lalu diekspor melalui `packages/content/src/index.ts`. Starter Playground ada di `packages/content/src/playgrounds.ts`.
 
 **Alasan memilih pendekatan ini dulu:**
 
@@ -108,14 +124,12 @@ Semua data ide dan proyek disimpan di file TypeScript (`packages/content/src/pro
 
 **Langkah kerja Fase 1:**
 
-1. Tambah tipe `IdeaItem`, `ProjectItem`, dan `ProjectContributor` di `packages/content/src/types.ts`, lalu ekspor dari `packages/content/src/index.ts`.
-2. Buat `packages/content/src/ideas.ts` dan `packages/content/src/projects.ts` [baru], isi entri awal yang nyata (minimal proyek website `nusantara-code` itu sendiri sebagai entri pertama yang terverifikasi lengkap dengan repo, kontributor asli, dan stack `React`, `TypeScript`, `Vite`, `Cloudflare Workers`).
-3. Tambah halaman `apps/web/src/pages/ProjectsPage.tsx` dan `apps/web/src/pages/ProjectDetailPage.tsx` [baru] beserta CSS modular `apps/web/src/styles/projects.css` [baru] (diimpor di `apps/web/src/main.tsx` memakai token warna dari `tokens.css`).
-4. Tambah filter status dan filter stack yang interaktif (dengan akses keyboard dan target sentuh minimal `44x44px`).
-5. Daftarkan rute `/proyek` dan `/proyek/:slug` di `apps/web/src/App.tsx`, lalu tambahkan item navigasi `Proyek` di `packages/content/src/site.ts` dan `SiteHeader.tsx`.
-6. Siapkan template Pull Request atau GitHub Issue (di `.github/`) khusus untuk:
-   - Mengajukan ide baru (`idea-proposal`)
-   - Mendaftarkan atau memperbarui proyek aktif (`project-update`)
+- [x] Tambah tipe `IdeaItem`, `ProjectItem`, `ProjectContributor`, `PlaygroundTemplate`, dan tipe pendukung di `packages/content/src/types.ts`, lalu ekspor dari `packages/content/src/index.ts`.
+- [x] Buat `packages/content/src/ideas.ts`, `projects.ts`, dan `playgrounds.ts`, isi dengan entri nyata (proyek website Nusantara Code, ide Playground/CMS, dan dua template starter).
+- [x] Tambah halaman `apps/web/src/pages/ProjectsPage.tsx`, `ProjectDetailPage.tsx`, dan `PlaygroundPage.tsx` beserta CSS modular `projects.css` dan `playground.css`.
+- [x] Tambah filter status dan filter teknologi proyek yang interaktif (akses keyboard, empty state, dan target sentuh minimal `44x44px`).
+- [x] Daftarkan rute `/proyek`, `/proyek/:slug`, dan `/playground` di `apps/web/src/App.tsx`, lalu tambahkan item navigasi `Proyek` dan `Playground` di `packages/content/src/site.ts` dan `SiteHeader.tsx`.
+- [x] Siapkan formulir GitHub Issue untuk mengajukan ide baru (`idea-proposal`) dan mendaftarkan/memperbarui proyek (`project-update`).
 
 ### Fase 2: Rencana CMS Komunitas di Cloudflare Workers (D1 + R2)
 
@@ -191,60 +205,51 @@ Karena anggota Nusantara Code sudah memakai GitHub untuk kolaborasi repo, autent
 
 ---
 
-## Rencana Playground / Mini IDE (Ala VS Code)
+## Playground / Mini IDE (sudah berjalan di browser)
 
-Selain Papan Ide, Proyek Berjalan, dan CMS, platform dapat dilengkapi rute `/playground` (dan `/playground/:slug`) berupa **editor kode multi-file di browser** ala VS Code untuk mencoba materi Web Development (`HTML`, `CSS`, `JavaScript`, dan opsional `TypeScript/React`) langsung tanpa setup lokal.
+Playground aktif di `/playground` sebagai **mini IDE multi-file** memakai **Monaco Editor** dan **`esbuild-wasm`** dengan preview sandbox, terminal dependency (`localStorage`), panel console, dan panel problems. Rute berbagi `/playground/:id` dan penyimpanan server masih berupa rencana tahap berikutnya.
 
 ### Kenapa fitur ini relevan untuk Nusantara Code
 
-- Pemula yang membuka `/roadmap/web-development` bisa langsung mencoba latihan HTML/CSS/JS lewat tombol **Coba di Playground** tanpa terhambat instalasi awal.
-- Anggota yang mendiskusikan masalah kode atau prototipe ringan di **Papan Ide & Proyek** bisa membagikan tautan snippet (`/playground/:id`) agar mudah direview teman komunitas.
+- **Rencana:** pemula yang membuka `/roadmap/web-development` bisa langsung mencoba latihan HTML/CSS/JS lewat tombol **Coba di Playground** tanpa terhambat instalasi awal. Tombol ini belum dipasang di halaman roadmap.
+- **Rencana:** anggota yang mendiskusikan masalah kode atau prototipe ringan di **Papan Ide & Proyek** bisa membagikan tautan snippet (`/playground/:id`) agar mudah direview teman komunitas. Tautan snippet belum tersedia karena penyimpanan server belum dibuat.
 
-### Tata letak & fitur antarmuka (Desktop vs Mobile)
+### Tata letak yang sudah berjalan
 
-#### Desktop (`> 900px`): 3 panel kerja yang bisa disesuaikan
+#### Desktop & Tablet
 
-1. **Sidebar File Explorer (kiri):**
-   - Pohon file virtual (`index.html`, `styles.css`, `main.js`) dengan aksi buat file baru, ganti nama, dan hapus file (minimal 1 file harus tersisa).
-   - Pemilih template starter (`HTML/CSS/JS Dasar`, `Latihan DOM`, atau starter dari tahap roadmap).
-2. **Area Editor Kode (tengah):**
-   - Tab file terbuka di bagian atas, penomoran baris, syntax highlighting, auto-indent, dan autocomplete sesuai bahasa.
-   - Menggunakan tema kontras tinggi yang terbaca jelas (tema terang/gelap opsional khusus area IDE bila toggle tersedia, selama kedua mode lolos standar kontras WCAG AA).
-   - Pintasan keyboard standar: `Ctrl/Cmd + S` untuk simpan lokal/jalankan ulang, serta `Esc` untuk keluar dari trap fokus `Tab` di dalam editor.
-3. **Panel Output (kanan, split atas-bawah):**
-   - **Live Preview:** merender hasil kode secara langsung (bisa mode auto-run dengan debounce ~300ms atau klik tombol **Jalankan**).
-   - **Console & Error Panel:** menampilkan `console.log`, `console.warn`, `console.error`, beserta nomor baris error runtime secara terstruktur, lengkap dengan tombol **Bersihkan Console**.
-   - Pembatas panel (resizer) mendukung drag mouse maupun panah keyboard (`aria-valuenow`).
+- Workspace full-height dengan top bar, activity bar, sidebar (Explorer multi-file & Search lintas file), tab editor Monaco + breadcrumbs, panel preview yang bisa di-resize (dengan mode device desktop/tablet/ponsel), panel bawah (Console, Problems, Terminal), serta status bar.
+- Mendukung pintasan keyboard (`Ctrl/Cmd+S`, `Ctrl/Cmd+Enter`, `Ctrl/Cmd+B`, `Ctrl/Cmd+J`, `Ctrl/Cmd+Shift+F`, `Ctrl/Cmd+\``, `F11`), ekspor/impor JSON, dialog in-app, dan tema terang/gelap.
 
-#### Mobile & Tablet (`<= 900px`): navigasi tab panel penuh
+#### Mobile
 
-- Tidak memaksakan 3 kolom sempit berdampingan di layar `390px`.
-- Diubah menjadi bilah tab atas (**File**, **Editor**, **Preview**, **Console**) dengan tombol sentuh minimal `44x44px`, tanpa horizontal overflow.
+- Sidebar tampil sebagai drawer overlay lengkap dengan switcher **Explorer / Cari** dan tombol aksi file ramah sentuh.
+- Editor, Preview, dan Panel bawah (Console/Problems/Terminal) berganti via tab atas (`File`, `Kode`, `Preview`, `Panel`), minimap dimatikan, word wrap aktif, dan status bar disederhanakan.
 
-### Pilihan engine editor & runner kode
+### Komponen engine editor & runner kode
 
-| Komponen | Opsi Utama | Opsi Alternatif & Pertimbangan |
+| Komponen | Pilihan Aktif | Catatan |
 | --- | --- | --- |
-| **Code Editor** | **Monaco Editor** (`@monaco-editor/react` / `monaco-editor`, mesin inti VS Code) | **CodeMirror 6:** ukuran bundle jauh lebih kecil dan lebih ringan di HP; pilih Monaco jika prioritasnya nuansa VS Code penuh dan IntelliSense TS/CSS/HTML bawaan. Keduanya wajib dimuat dengan `React.lazy` agar halaman utama (`/`) tetap ringan. |
-| **Runner Web Dasar (Tahap 1)** | `<iframe sandbox="allow-scripts">` + `srcdoc` / Blob URL | Berjalan 100% di browser tanpa server eksternal; mengemas `index.html`, `<style>`, dan `<script>` dari file virtual menjadi satu dokumen sandbox. |
-| **Runner TypeScript / React (Tahap 2 opsional)** | **`esbuild-wasm`** di Web Worker (atau Sandpack) | Memungkinkan kompilasi `.tsx` / JSX langsung di browser tanpa Node server; hindari mengandalkan fitur yang wajib header COOP/COEP ketat kecuali worker disiapkan khusus untuk itu. |
+| **Code Editor** | **Monaco Editor** (`@monaco-editor/react` + `monaco-editor`) | Dimuat dengan `React.lazy` agar halaman utama (`/`) tetap ringan; mendukung IntelliSense HTML/CSS/JS/TS/JSX/TSX dan tema kustom. |
+| **Runner Web & TS/React** | **`esbuild-wasm`** + `<iframe sandbox="allow-scripts allow-forms">` | Membundel modul JS/TS/JSX/TSX serta CSS di browser; dependency di `package.json` di-resolve ke `esm.sh` + `importmap`. |
 | **Cakupan Roadmap Android** | Tidak dijalankan di browser | Eksekusi native Kotlin/Android Studio tetap diarahkan ke panduan lokal/repo tanpa klaim palsu "compile APK di browser". |
 
 ### Pentahapan implementasi Playground
 
-1. **Tahap 1 (Client-Side Sandbox, tanpa backend):**
-   - Buat rute `/playground` di `apps/web/src/App.tsx` (`React.lazy` ke `apps/web/src/pages/PlaygroundPage.tsx` [baru]) dan CSS `apps/web/src/styles/playground.css` [baru].
-   - Sediakan starter template di `@ncode/content` (`packages/content/src/playgrounds.ts` [baru]) yang terhubung dengan tahap di `/roadmap/web-development`.
-   - Simpan draf kerja pengguna otomatis ke `localStorage` supaya tidak hilang saat refresh, plus tombol **Reset ke Starter** dan **Unduh File**.
-2. **Tahap 2 (Simpan & Bagikan Snippet lewat Workers D1):**
+1. **Tahap 1 (Client-Side Mini IDE, tanpa backend) — sudah berjalan:**
+   - [x] Rute `/playground` dimuat lazy di `apps/web/src/App.tsx` dengan `PlaygroundPage.tsx`, `components/playground/`, `playground/`, dan CSS modular di `styles/playground/`.
+   - [x] Enam starter template di `packages/content/src/playgrounds/` (`halaman-profil`, `daftar-tugas`, `landing-page`, `typescript-dasar`, `react-typescript`, `proyek-kosong`).
+   - [x] Draf tersimpan otomatis ke `localStorage` (`ncode-playground:v2:project:<id>`) setelah 500 ms, plus ekspor/impor JSON, dialog in-app, terminal dependency (`npm install`/`uninstall`/`ls`), dan reset ke starter.
+   - [x] Auto-run dengan jeda 650 ms (plus pembatalan build lama) dan tombol **Jalankan** untuk build ulang manual.
+2. **Tahap 2 (Simpan & Bagikan Snippet lewat Workers D1) — belum:**
    - Tambahkan tabel `playgrounds` di Cloudflare D1 (`id`, `title`, `roadmap_step_slug`, `files_json`, `author_github`, `created_at`, `updated_at`).
    - Endpoint `GET /api/playgrounds/:id` (publik) dan `POST /api/playgrounds` (anggota login GitHub) agar kode bisa dibagikan lewat tautan `/playground/:id`.
 
 ### Keamanan sandbox eksekusi kode (Wajib)
 
-- **`iframe` preview wajib memakai `sandbox="allow-scripts"` tanpa `allow-same-origin`:** kode pengguna tidak boleh bisa membaca cookie sesi GitHub OAuth admin, `localStorage` aplikasi utama, atau memanipulasi DOM halaman induk.
-- **Validasi `postMessage`:** komunikasi `console.log` dan error dari iframe ke panel Console wajib memverifikasi `event.source === previewIframe.contentWindow` dan dirender sebagai teks biasa (tanpa menyuntikkan HTML mentah ke DOM induk).
-- **Batas ukuran & eksekusi:** tidak menjalankan kode user di server Cloudflare Worker (semua eksekusi murni di browser masing-masing pengunjung).
+- **`iframe` preview memakai `sandbox="allow-scripts allow-forms"` tanpa `allow-same-origin`:** `allow-forms` dibutuhkan agar contoh seperti **Daftar tugas** bisa submit, sedangkan tanpa `allow-same-origin` kode pengguna tidak bisa membaca cookie sesi, `localStorage` aplikasi utama, atau memanipulasi DOM halaman induk.
+- **Validasi `postMessage`:** komunikasi `console.log` dan error dari iframe ke panel Console memverifikasi `event.source === previewIframe.contentWindow`, mengecek penanda `__ncodePlayground`, memvalidasi level (`log`/`warn`/`error`), memotong pesan maksimal 500 karakter, dan merendernya sebagai teks React biasa (tanpa HTML mentah).
+- **Batas eksekusi:** tidak menjalankan kode user di server Cloudflare Worker (semua eksekusi murni di browser masing-masing pengunjung), dan daftar log dibatasi 40 entri terakhir.
 
 ---
 
@@ -260,7 +265,7 @@ Karena website ini berkembang dari situs statis menjadi platform dengan **input 
 
 ### 2. Isolasi Sandbox Playground (`/playground`)
 
-- **Isolasi iframe ketat:** preview memakai `<iframe sandbox="allow-scripts">` **tanpa** `allow-same-origin` sehingga kode user di dalam preview tidak bisa membaca cookie sesi, `localStorage` aplikasi utama, atau mengakses DOM induk.
+- **Isolasi iframe ketat:** preview memakai `<iframe sandbox="allow-scripts allow-forms">` **tanpa** `allow-same-origin` sehingga kode user di dalam preview tidak bisa membaca cookie sesi, `localStorage` aplikasi utama, atau mengakses DOM induk.
 - **Subdomain preview terpisah (opsional Tahap 2):** jika suatu saat preview perlu `localStorage` atau API origin sendiri, layani preview dari origin terpisah (mis. `preview.<domain>`), bukan origin aplikasi utama yang menyimpan sesi login CMS.
 - **Kontrol `postMessage` & batas payload:** listener pesan dari iframe wajib memeriksa `event.source === previewIframe.contentWindow`, memvalidasi struktur payload log (`type`, `level`, `message`), memotong log berlebihan (anti freeze tab), dan membatasi ukuran total proyek snippet (mis. maks `256 KB` per playground).
 
@@ -308,10 +313,10 @@ Tambahkan security headers melalui Cloudflare Workers response headers (atau fil
 
 | Lapisan | Teknologi | Peran |
 | --- | --- | --- |
-| Frontend & Routing | React 19, TypeScript, React Router 7 | Halaman `/proyek`, `/proyek/:slug`, `/playground`, dan `/admin` (lazy-loaded) |
+| Frontend & Routing | React 19, TypeScript, React Router 7 | Halaman `/proyek`, `/proyek/:slug`, dan `/playground` sudah aktif; `/admin` masih rencana Fase 2 |
 | Styling | CSS modular + design token (`tokens.css`) | Konsisten dengan tema biru-putih-navy-kuning situs |
 | Sumber Data Fase 1 | `@ncode/content` (file TS + validasi PR) | Skema `IdeaItem`, `ProjectItem`, starter template Playground, dan seed awal CMS |
-| Editor & Sandbox Playground | Monaco Editor (atau CodeMirror 6) + `iframe sandbox="allow-scripts"` (+ `esbuild-wasm` opsional) | Pengalaman edit multi-file ala VS Code, live preview aman, dan panel console |
+| Playground saat ini | Monaco Editor + `esbuild-wasm` + `iframe sandbox` | Mini IDE multi-file di browser, TS/React, terminal dependency (`localStorage`), dan console/problems |
 | Hosting | Cloudflare Workers (Static Assets) | SPA routing, security headers, dan routing `/api/*` via `wrangler.jsonc` |
 | Backend CMS & Snippet (Fase 2) | Cloudflare Workers API (`apps/api` [baru]) | REST API publik, auth GitHub OAuth + HMAC cookie, validasi input, dan `/api/admin/*` |
 | Database & Media (Fase 2) | Cloudflare D1 (SQLite) + Cloudflare R2 (+ KV opsional) | Penyimpanan data dengan prepared statements, media raster tervalidasi, dan cache publik |
@@ -319,14 +324,20 @@ Tambahkan security headers melalui Cloudflare Workers response headers (atau fil
 
 ---
 
-## Checklist eksekusi sebelum fitur, CMS, & Playground dirilis
+## Checklist eksekusi
 
-- [ ] Seluruh proyek dan ide yang ditampilkan memakai data nyata atau ditandai jelas bila masih berupa entri usulan awal.
-- [ ] Tautan `repoUrl`, `demoUrl`, dan `discussionUrl` tervalidasi hanya protokol `https://` tanpa skema `javascript:` atau `data:`.
-- [ ] Bundle editor Playground dimuat via `React.lazy` supaya tidak memperlambat waktu muat landing page (`/`).
-- [ ] `iframe` preview Playground terisolasi memakai `sandbox="allow-scripts"` tanpa `allow-same-origin`, serta pesan `postMessage` diverifikasi sumbernya dan dirender sebagai teks biasa.
-- [ ] Filter `/proyek`, form `/admin`, dan panel tab Playground di `390px` dapat dioperasikan via keyboard (`Tab`, `Enter`, `Space`, `Esc`) dengan target sentuh `>= 44x44px`.
+### Fase 1 (sudah dicek)
+
+- [x] Seluruh proyek dan ide yang ditampilkan memakai data nyata; ide yang masih awal ditandai lewat stage dan progres.
+- [x] Tautan `repoUrl`, `demoUrl`, dan `discussionUrl` tervalidasi hanya protokol `https://` tanpa skema `javascript:` atau `data:`.
+- [x] Filter `/proyek`, progress bar, ikon stack, dan panel Playground di `390px` dapat dioperasikan via keyboard dengan target sentuh yang lega.
+- [x] `iframe` preview Playground terisolasi memakai `sandbox="allow-scripts allow-forms"` tanpa `allow-same-origin`, serta pesan `postMessage` diverifikasi sumbernya dan dirender sebagai teks biasa.
+- [x] Bundle Playground dimuat via `React.lazy` supaya tidak menambah berat muat awal landing page.
+- [x] `npm run check` (`tsc --noEmit` + `vite build`) lolos sebelum PR digabung ke `main`.
+
+### Fase 2 (belum)
+
 - [ ] Rute tulis `/api/ideas`, `/api/playgrounds`, `/api/admin/*`, dan `/api/admin/upload` memverifikasi cookie sesi `HttpOnly`, pengecekan CSRF `Origin`, hak akses server-side, serta query D1 prepared statement.
 - [ ] Upload gambar R2 memverifikasi magic bytes raster (`PNG`, `JPEG`, `WebP`), menolak `SVG`, memakai key UUID acak, dan menyajikan header `nosniff`.
 - [ ] Security headers (`CSP`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`) aktif di produksi, dan seluruh secret dikelola lewat `wrangler secret` / GitHub Secrets.
-- [ ] `npm run check` (`tsc --noEmit` + `vite build`) lolos dan `npm audit` bebas kerentanan kritis sebelum PR digabung ke `main`.
+- [ ] `npm audit` bebas kerentanan kritis dan halaman `/admin` punya loading, empty, error, serta konfirmasi hapus yang lengkap.

@@ -25,7 +25,9 @@ File `wrangler.jsonc` di root repo sudah mengarahkan Cloudflare Workers ke folde
 }
 ```
 
-Pengaturan `"not_found_handling": "single-page-application"` membuat semua rute React Router (seperti `/roadmap/uiux` atau `/blog/mulai-dari-proyek-kecil`) otomatis menyajikan `index.html` saat di-refresh atau dibuka langsung, tanpa error 404.
+Pengaturan `"not_found_handling": "single-page-application"` membuat semua rute React Router (seperti `/roadmap/uiux`, `/blog/mulai-dari-proyek-kecil`, `/proyek/website-nusantara-code`, atau `/playground`) otomatis menyajikan `index.html` saat di-refresh atau dibuka langsung, tanpa error 404.
+
+Playground juga dilayani sebagai aset statis: seluruh kode pengguna berjalan di iframe sandbox pada browser masing-masing, jadi tidak perlu Worker API atau database tambahan untuk versi awal ini.
 
 ## Kenapa pakai CI/CD di repo fork?
 
@@ -79,5 +81,6 @@ Saat nanti tim siap menambahkan CMS atau form kontak yang tersimpan ke database:
 
 - [ ] `npm run check` lolos di PR sebelum merge ke `main`.
 - [ ] Secret `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` terpasang di repo fork yang men-deploy.
-- [ ] Rute `/`, `/roadmap/uiux`, `/blog/mulai-dari-proyek-kecil`, dan URL acak (404) tetap aman saat di-refresh langsung.
+- [ ] Rute `/`, `/roadmap/uiux`, `/blog/mulai-dari-proyek-kecil`, `/proyek`, `/proyek/website-nusantara-code`, `/playground`, dan URL acak (404) tetap aman saat di-refresh langsung.
+- [ ] Preview Playground tetap berjalan setelah build produksi (iframe sandbox tidak diblokir header hosting).
 - [ ] Gambar, ikon, dan tampilan dicek di layar laptop (`1366px`) dan mobile (`390px`).

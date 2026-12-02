@@ -49,7 +49,8 @@ Supaya langsung kebayang alurnya, coba latihan kecil ini (di branch uji coba sen
 
 1. Buka `packages/content/src/site.ts`, ubah teks `site.hero.cta.label`, simpan, dan lihat perubahannya di browser.
 2. Buka `apps/web/src/styles/tokens.css`, ubah warna `--blue`, lihat efeknya ke tombol dan link, lalu kembalikan lagi.
-3. Jalankan `npm run check` untuk melihat bagaimana TypeScript dan Vite memeriksa proyek.
+3. Buka `/proyek` untuk melihat papan ide dan progres proyek, lalu coba `/playground` untuk mengubah contoh HTML/CSS/JS.
+4. Jalankan `npm run check` untuk melihat bagaimana TypeScript dan Vite memeriksa proyek.
 
 ## Masalah yang sering kejadian
 
@@ -65,6 +66,7 @@ Dev server Vite tidak memblokir error TypeScript. Saat `npm run build` atau `npm
 
 - Gambar latar yang dipakai CSS disimpan di `apps/web/src/assets` dan dipanggil pakai path relatif CSS (`url("../assets/...")`).
 - Ikon/gambar yang dipakai di komponen `<img>` disimpan di `apps/web/public/assets` dan dipanggil lewat helper `asset("nama-file.png")`.
+- Ikon tahap roadmap ada di `apps/web/public/assets/roadmap/`. Beberapa ikon UI/UX dan Android memakai aset asli dari `assets/arsip/`; jangan menggantinya dengan placeholder bentuk sederhana.
 
 ### TypeScript protes soal impor tipe
 

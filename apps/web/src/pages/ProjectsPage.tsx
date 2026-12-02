@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
+import { StackList } from "../components/StackList";
 import { usePageMeta } from "../hooks/usePageMeta";
 import {
   formatDateId,
@@ -30,6 +31,7 @@ const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
 const IDEA_STAGE_LABEL: Record<IdeaItem["stage"], string> = {
   usulan: "Usulan baru",
   "cari-tim": "Mencari tim",
+  dibangun: "Sedang dibangun",
   "naik-proyek": "Naik jadi proyek",
 };
 
@@ -212,12 +214,12 @@ export function ProjectsPage() {
               <div>
                 <p className="eyebrow">Papan ide</p>
                 <h2 className="projects-section__title" id="ideas-title">
-                  Gagasan yang masih mencari partner.
+                  Gagasan yang sedang tumbuh.
                 </h2>
                 <p className="projects-section__desc">
                   Setiap ide mencantumkan masalah nyata, solusi awal, dan peran
-                  yang dibutuhkan. Pilih yang paling dekat dengan minatmu, lalu
-                  buka ruang diskusinya.
+                  yang dibutuhkan. Ide yang sudah punya versi awal menampilkan
+                  progres dan tautan untuk langsung mencobanya.
                 </p>
               </div>
               <p className="projects-count">{boardIdeas.length} ide terbuka</p>
@@ -285,11 +287,30 @@ function ProjectCard({ project }: { project: ProjectItem }) {
       </h3>
       <p className="project-card__summary">{project.summary}</p>
 
-      <ul className="tag-list" aria-label={`Teknologi ${project.title}`}>
-        {project.stack.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <div className="project-progress">
+        <div className="project-progress__head">
+          <span className="info-label">Progres</span>
+          <span className="project-progress__value">{project.progress}%</span>
+        </div>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label={`Progres ${project.title}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={project.progress}
+        >
+          <span
+            className="progress-track__fill"
+            style={{ width: `${project.progress}%` }}
+          />
+        </div>
+      </div>
+
+      <StackList
+        names={project.stack}
+        label={`Teknologi ${project.title}`}
+      />
 
       <p className="project-card__team">
         <span className="info-label">Kontributor</span>
@@ -317,6 +338,36 @@ function IdeaCard({ idea }: { idea: IdeaItem }) {
 
       <h3 className="idea-card__title">{idea.title}</h3>
 
+      {typeof idea.progress === "number" ? (
+        <div className="project-progress">
+          <div className="project-progress__head">
+            <span className="info-label">Progres pembuatan</span>
+            <span className="project-progress__value">{idea.progress}%</span>
+          </div>
+          <div
+            className="progress-track"
+            role="progressbar"
+            aria-label={`Progres ${idea.title}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={idea.progress}
+          >
+            <span
+              className="progress-track__fill"
+              style={{ width: `${idea.progress}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {idea.previewUrl ? (
+        <p className="idea-card__preview">
+          <span className="info-label">Versi awal</span>
+          <span>Sudah bisa dipakai, fiturnya masih bertahap.</span>
+          <Link to={idea.previewUrl}>Buka Playground →</Link>
+        </p>
+      ) : null}
+
       <div className="idea-card__block">
         <span className="info-label">Masalah</span>
         <p>{idea.problem}</p>
@@ -342,14 +393,10 @@ function IdeaCard({ idea }: { idea: IdeaItem }) {
       {idea.suggestedStack && idea.suggestedStack.length > 0 ? (
         <div className="idea-card__block">
           <span className="info-label">Usulan stack</span>
-          <ul
-            className="tag-list"
-            aria-label={`Usulan teknologi untuk ${idea.title}`}
-          >
-            {idea.suggestedStack.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <StackList
+            names={idea.suggestedStack}
+            label={`Usulan teknologi untuk ${idea.title}`}
+          />
         </div>
       ) : null}
 

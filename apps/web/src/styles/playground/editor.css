@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Splitters, workbench, editor tabs, breadcrumbs, and Monaco wrapper
+   ========================================================================== */
+
+.pg-splitter {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  background: transparent;
+}
+
+.pg-splitter--vertical {
+  width: 4px;
+  margin: 0 -2px;
+  cursor: col-resize;
+}
+
+.pg-splitter--horizontal {
+  height: 4px;
+  margin: -2px 0;
+  cursor: row-resize;
+}
+
+.pg-splitter--preview {
+  width: 4px;
+  height: auto;
+  margin: 0 -2px;
+  cursor: col-resize;
+}
+
+.pg-splitter--vertical::after,
+.pg-splitter--horizontal::after {
+  content: "";
+  position: absolute;
+  border-radius: 2px;
+  background: var(--border-line);
+  opacity: 0.55;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.pg-splitter--vertical::after,
+.pg-splitter--preview::after {
+  inset: 0 1px;
+}
+
+.pg-splitter--panel::after {
+  inset: 1px 0;
+}
+
+.pg-splitter:hover::after,
+.pg-shell.is-resizing .pg-splitter::after {
+  background: var(--blue);
+  opacity: 1;
+}
+
+/* Workbench -------------------------------------------------------------- */
+
+.pg-workbench {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pg-editrow {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pg-editorpane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 240px;
+  min-height: 0;
+  background: var(--bg-card);
+}
+
+/* Tabs ------------------------------------------------------------------- */
+
+.pg-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  height: 38px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--border-line);
+  background: var(--bg-surface);
+  scrollbar-width: thin;
+}
+
+.pg-tab {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border-right: 1px solid var(--border-line);
+  background: var(--bg-surface);
+}
+
+.pg-tab.is-active {
+  background: var(--bg-card);
+  box-shadow: inset 0 2px 0 var(--blue);
+}
+
+.pg-tab__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 8px 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pg-tab.is-active .pg-tab__label {
+  color: var(--ink);
+}
+
+.pg-tab__name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-tab__close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.pg-tab__close:hover {
+  background: var(--bg-surface-alt);
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* Breadcrumbs ------------------------------------------------------------ */
+
+.pg-breadcrumbs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-line);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  font-size: 10.5px;
+}
+
+.pg-breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.pg-breadcrumbs__current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pg-breadcrumbs__entry {
+  margin-left: 8px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-surface-alt);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pg-breadcrumbs__spacer {
+  flex: 1;
+}
+
+.pg-breadcrumbs__hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+}
+
+/* Monaco ----------------------------------------------------------------- */
+
+.pg-editor {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pg-editor > section {
+  height: 100%;
+}
+
+.pg-editor__loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}

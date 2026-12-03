@@ -21,14 +21,14 @@ export const ideas: IdeaItem[] = [
   },
   {
     slug: "cms-komunitas-ringan",
-    title: "CMS komunitas ringan di Cloudflare Workers",
+    title: "CMS komunitas ringan dengan Golang",
     problem:
       "Memperbarui ide, proyek, dan catatan komunitas masih lewat pull request. Pengurus butuh cara mengelola konten tanpa membuka editor setiap kali ada perubahan kecil.",
     proposedSolution:
-      "Panel admin kecil di atas Cloudflare Workers, D1, dan R2: moderasi ide, pembaruan status proyek, unggah gambar, dan pengaturan kontak situs dengan autentikasi GitHub.",
+      "Panel admin kecil dengan REST API Golang, PostgreSQL, dan object storage S3-compatible (Cloudflare R2 atau MinIO): moderasi ide, pembaruan status proyek, unggah gambar, dan pengaturan kontak situs dengan autentikasi GitHub.",
     stage: "usulan",
     neededRoles: ["Backend", "Frontend", "UI/UX Design"],
-    suggestedStack: ["Cloudflare Workers", "D1", "R2", "React"],
+    suggestedStack: ["Golang", "PostgreSQL", "Cloudflare R2", "React"],
     proposer: {
       name: "Tim Nusantara Code",
     },

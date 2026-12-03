@@ -13,6 +13,26 @@ node -v
 npm -v
 ```
 
+## Backend Golang (rencana Fase 2)
+
+> **Catatan:** backend belum ada di repo saat ini. Bagian ini disiapkan agar saat Fase 2 dimulai, semua orang tahu perkakas yang dibutuhkan.
+
+Saat backend mulai dikerjakan, siapkan tambahan:
+
+- **Go 1.22+** (`go version`)
+- **PostgreSQL 16+** (lokal lewat Docker/instalasi langsung)
+- **MinIO** (opsional, pengganti Cloudflare R2 saat lokal) atau kredensial R2
+
+Perintah yang direncanakan, dijalankan dari root repo:
+
+```bash
+cd apps/api
+go mod download
+go run ./cmd/api
+```
+
+Server Go berjalan di `http://localhost:8080`. Jalankan `npm run dev` di terminal terpisah; Vite akan mem-proxy request `/api` ke server Go tersebut. Migrasi database dijalankan dengan tool migrasi yang disepakati tim (misalnya `goose` atau `golang-migrate`) sebelum API dipakai.
+
 ## Instalasi awal
 
 Dari folder root repository:
@@ -78,7 +98,7 @@ import type { Roadmap } from "@ncode/content";
 
 ### Gaya penulisan kode
 
-Saat ini repo belum mengunci ESLint atau Prettier supaya anggota baru tidak langsung pusing oleh setup linter. Cukup ikuti kerapian file di sekitarnya: indentasi 2 spasi dan tanda kutip ganda.
+Saat ini repo belum mengunci ESLint atau Prettier supaya anggota baru tidak langsung pusing oleh setup linter. Cukup ikuti kerapian file di sekitarnya: indentasi 2 spasi dan tanda kutip ganda. Untuk kode Go nanti, wajibkan `gofmt` dan `go vet` sebelum PR.
 
 ## Langkah berikutnya
 

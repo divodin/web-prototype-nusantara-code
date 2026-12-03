@@ -59,6 +59,48 @@ function IconFor(name: string) {
     );
   }
 
+  if (key.includes("golang") || key === "go") {
+    return (
+      <IconBase>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <text
+          x="12"
+          y="15.6"
+          textAnchor="middle"
+          fontSize="8"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+          fill="currentColor"
+          stroke="none"
+        >
+          Go
+        </text>
+      </IconBase>
+    );
+  }
+
+  if (key.includes("postgres")) {
+    return (
+      <IconBase>
+        <ellipse cx="12" cy="5.6" rx="7" ry="2.8" />
+        <path d="M5 5.6v12.8c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V5.6" />
+        <path d="M5 11.2c1.7 1.1 4 1.7 7 1.7s5.3-.6 7-1.7" />
+        <text
+          x="12"
+          y="15"
+          textAnchor="middle"
+          fontSize="4.6"
+          fontWeight="700"
+          fontFamily="Inter, system-ui, sans-serif"
+          fill="currentColor"
+          stroke="none"
+        >
+          PG
+        </text>
+      </IconBase>
+    );
+  }
+
   if (key.includes("workers")) {
     return (
       <IconBase>

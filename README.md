@@ -2,7 +2,7 @@
 
 Website komunitas **Nusantara Code**, tempat kita ketemu ide baru, belajar teknologi bareng, bikin proyek kecil, lalu membagikannya ke teman-teman lain. Repo ini disusun sebagai **monorepo React** supaya materi roadmap, komponen UI, dan halaman web bisa berkembang rapi tanpa saling tabrakan.
 
-Proyek ini juga kami pakai sebagai bahan belajar kerja tim di komunitas: struktur foldernya dibuat menyerupai repo tim sungguhan, lengkap dengan paket terpisah, panduan kontribusi, dan CI/CD ke Cloudflare Workers.
+Proyek ini juga kami pakai sebagai bahan belajar kerja tim di komunitas: struktur foldernya dibuat menyerupai repo tim sungguhan, lengkap dengan paket terpisah, panduan kontribusi, dan CI/CD frontend ke Cloudflare Workers. Backend direncanakan memakai **Golang** pada Fase 2.
 
 ## Teknologi yang dipakai
 
@@ -14,7 +14,10 @@ Proyek ini juga kami pakai sebagai bahan belajar kerja tim di komunitas: struktu
 | Workspace | npm workspaces |
 | Styling | CSS modular per area + design token di `tokens.css` |
 | Data konten | Paket `@ncode/content` |
-| Hosting & CI/CD | Cloudflare Workers (Static Assets) + GitHub Actions |
+| Backend (rencana Fase 2) | Golang — REST API di `apps/api` |
+| Database (rencana Fase 2) | PostgreSQL |
+| Media (rencana Fase 2) | Object storage S3-compatible (Cloudflare R2 atau MinIO lokal) |
+| Hosting & CI/CD | Frontend: Cloudflare Workers (Static Assets); backend Go: container/binary terpisah + GitHub Actions |
 
 ## Mulai cepat
 
@@ -43,9 +46,10 @@ Setelah itu buka `http://localhost:5173` di browser.
 
 ```text
 .
-├─ .github/workflows/      CI check PR & auto-deploy ke Cloudflare Workers
+├─ .github/workflows/      CI check PR, deploy frontend, dan (rencana) cek Go
 ├─ apps/
-│  └─ web/                 Aplikasi React utama
+│  ├─ web/                 Aplikasi React utama
+│  └─ api/                 Backend Golang (rencana Fase 2, Go module terpisah)
 ├─ packages/
 │  ├─ content/             Teks landing page, artikel blog, roadmap, ide/proyek, dan template Playground
 │  └─ ui/                  Komponen kecil yang dipakai ulang
@@ -102,10 +106,11 @@ Mulai baca dari [docs/README.md](docs/README.md):
 | [06: Desain dan CSS](docs/06-desain-dan-css.md) | Yang mengurus tampilan, token, ikon, dan responsif |
 | [07: Data konten, roadmap, proyek, dan Playground](docs/07-data-roadmap.md) | Yang mau mengubah teks, blog, kontak, roadmap, ide/proyek, atau template Playground |
 | [08: Kontribusi](docs/08-kontribusi.md) | Semua kontributor (alur branch, PR, review) |
-| [09: Deployment & CI/CD](docs/09-deployment.md) | Yang mengurus deploy Cloudflare Workers dari fork atau repo utama |
+| [09: Deployment & CI/CD](docs/09-deployment.md) | Yang mengurus deploy frontend ke Cloudflare Workers dan backend Go dari fork atau repo utama |
 | [10: FAQ](docs/10-faq.md) | Pertanyaan dan kendala yang sering ditemui |
 | [11: Glosarium](docs/11-glosarium.md) | Daftar istilah teknis sehari-hari di repo |
 | [12: Rencana belajar](docs/12-rencana-belajar.md) | Latihan bertahap empat minggu untuk belajar bareng |
+| [13: Skema database & ERD](docs/13-skema-database.md) | Rencana tabel PostgreSQL, relasi, dan ERD Mermaid untuk backend Go |
 
 ## Lisensi
 

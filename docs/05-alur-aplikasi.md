@@ -22,6 +22,18 @@ Saat pengunjung membuka website:
 
 Karena memakai `BrowserRouter`, server hosting wajib mengarahkan path rute SPA ke `index.html`. Di Cloudflare Workers, perilaku ini sudah ditangani oleh `"not_found_handling": "single-page-application"` di `wrangler.jsonc`.
 
+## Rencana alur backend Golang (Fase 2)
+
+Saat backend aktif, alurnya menjadi:
+
+1. Browser memuat aset statis React dari Cloudflare Workers Static Assets seperti sekarang.
+2. Untuk data dinamis (proyek, ide, artikel, Playground, admin), frontend memanggil `fetch("/api/...")`.
+3. Di produksi, request `/api/*` diteruskan ke **server Go** (`apps/api`) lewat reverse proxy same-origin atau subdomain `api.<domain>`.
+4. Server Go memvalidasi sesi (cookie `HttpOnly; Secure; SameSite=Lax` bertanda tangan HMAC), membaca/menulis **PostgreSQL**, dan menyimpan media ke object storage **S3-compatible** (Cloudflare R2 atau MinIO).
+5. Saat development, Vite mem-proxy `/api` ke `http://localhost:8080` tempat `go run ./cmd/api` berjalan.
+
+Belum ada kode backend di repo; poin di atas adalah rencana Fase 2.
+
 ## Susunan komponen di `HomePage`
 
 ```text
@@ -52,7 +64,7 @@ Menu utama memakai anchor ke section landing page (`#home`, `#about`, `#roadmap`
 - Filter disimpan sebagai state lokal, punya empty state dengan tombol reset, dan hasilnya diumumkan lewat `role="status"`.
 - `ProjectDetailPage` merender deskripsi, kontributor, stack, progres, daftar fitur yang belum tersedia, serta tautan repository/demo. Tautan hanya ditampilkan setelah lolos validasi `https://`; bila demo belum ada, halaman menampilkan keterangan jujur, bukan tautan `#`.
 - Proyek yang punya `playgroundUrl` menampilkan bagian **Coba versi awalnya** yang mengarah ke Playground.
-- Stack ditampilkan sebagai ikon lewat `StackIcon`/`StackList`; nama teknologi tetap tersedia untuk pembaca layar dan tooltip. Cloudflare Workers, D1, dan R2 memakai ikon brand oranye agar mudah dibedakan dari React/TypeScript/Vite.
+- Stack ditampilkan sebagai ikon lewat `StackIcon`/`StackList`; nama teknologi tetap tersedia untuk pembaca layar dan tooltip. Ikon khusus yang sudah tersedia: React, TypeScript, Vite, Golang, PostgreSQL, Cloudflare Workers, D1, R2, dan CodeMirror. Ikon Go memakai label `Go`; PostgreSQL memakai silinder database berlabel `PG`.
 - Progres proyek dan ide memakai `role="progressbar"` dengan `aria-valuenow`, sementara fitur yang belum selesai ditulis sebagai daftar agar tidak ada klaim berlebihan.
 - Pengajuan ide dan pembaruan proyek memakai formulir GitHub Issue di `.github/ISSUE_TEMPLATE/`.
 
@@ -66,7 +78,8 @@ Menu utama memakai anchor ke section landing page (`#home`, `#about`, `#roadmap`
 - Saat **Otomatis** aktif, build & preview dijalankan ulang setelah jeda 650 ms (dengan token pembatalan agar build lama tidak menimpa perubahan terbaru). Tombol **Jalankan** memaksa build ulang langsung.
 - Preview memakai `<iframe sandbox="allow-scripts allow-forms">` tanpa `allow-same-origin`, supaya contoh dengan form tetap bisa dicoba tetapi kode pengguna tidak bisa mengakses sesi aplikasi. Pesan console hanya diterima bila `event.source` cocok dengan iframe preview, lalu dirender sebagai teks React biasa.
 - Panel bawah memiliki tiga tab: **Console** (maks 200 log terbaru), **Problems** (error/warning build `esbuild-wasm` yang bisa diklik untuk melompat ke baris terkait), dan **Terminal** (maks 300 baris log).
-- Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih masuk daftar fitur yang belum tersedia, bersama CMS D1 dan integrasi Cloudflare R2.
+- Di layar `<= 900px`, Playground memakai tab tampilan **File / Kode / Preview / Panel**. Pada tablet `700–900px` dengan tinggi `>= 560px`, tab **Kode** menampilkan editor dan preview bertumpuk sekaligus, sedangkan tab **Panel** menampilkan editor di atas panel. Di ponsel sempit, tab panel menyesuaikan lebar (ikon disembunyikan di bawah `380px`) dan area status/topbar mengikuti `safe-area-inset`.
+- Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih masuk daftar fitur yang belum tersedia, bersama backend Go, PostgreSQL, dan media S3-compatible (R2/MinIO) yang direncanakan di Fase 2.
 
 ## Cara kerja Blog dan Contact
 
@@ -92,7 +105,7 @@ Bagian kontak dirancang supaya fungsional walaupun tautan komunitas eksternal (s
 | Section aktif header | `useActiveSection` | Garis bawah menu saat scroll di landing page |
 | Tema terang/gelap | `useTheme` | Menyimpan pilihan di `localStorage` dan menulis `data-theme` |
 | Filter status & teknologi proyek | `ProjectsPage.tsx` | Menyaring kartu proyek dan memicu empty state |
-| Template, file, terminal, auto-run, dan log Playground | `PlaygroundPage.tsx` + `hooks/use*.ts` | Menjaga file proyek, panel IDE, status build, terminal, dan console |
+| Template, file, terminal, auto-run, dan log Playground | `PlaygroundPage.tsx` + hook `usePlaygroundUi`, `usePreviewRunner`, `useProjectActions`, `useEditorWorkspace`, `useProjectPersistence`, `useTerminal`, `useToast` | Menjaga file proyek, panel IDE, status build, terminal, console, dan autosave |
 | Draf & preferensi Playground | `localStorage` (`ncode-playground:v2:*`) | Menyimpan pekerjaan per proyek dan ukuran panel agar tidak hilang saat refresh |
 | Topik & status salin kontak | `Contact.tsx` | Menjaga pilihan topik dan menampilkan status validasi/salin |
 

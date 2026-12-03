@@ -19,11 +19,15 @@ Ubah field `progress` di `packages/content/src/projects.ts` atau `packages/conte
 
 ### Kenapa Playground belum punya simpan ke server atau tautan berbagi?
 
-Playground saat ini berjalan 100% di browser memakai **Monaco Editor** dan **`esbuild-wasm`** (termasuk dukungan multi-file, TypeScript/React, serta terminal dependency ke `package.json` yang tersimpan di `localStorage`). Penyimpanan snippet ke server Cloudflare D1 dan tautan berbagi `/playground/:id` belum dibuat karena membutuhkan API backend Fase 2, dan tetap tercatat di `missingFeatures` proyek.
+Playground saat ini berjalan 100% di browser memakai **Monaco Editor** dan **`esbuild-wasm`** (termasuk dukungan multi-file, TypeScript/React, serta terminal dependency ke `package.json` yang tersimpan di `localStorage`). Penyimpanan snippet ke server PostgreSQL lewat **API Golang** dan tautan berbagi `/playground/:id` belum dibuat karena membutuhkan backend Fase 2, dan tetap tercatat di `missingFeatures` proyek.
+
+### Apakah backend akan memakai Cloudflare Workers?
+
+Tidak. Frontend tetap dilayani **Cloudflare Workers Static Assets**, tetapi backend direncanakan berupa **REST API Golang** di `apps/api` dengan **PostgreSQL** dan object storage **S3-compatible** (Cloudflare R2 atau MinIO). Cloudflare Workers tidak lagi menjadi tempat API/CMS; perannya hanya menyajikan aset statis frontend.
 
 ### Kenapa ikon Cloudflare Workers, D1, dan R2 berwarna oranye?
 
-Ketiganya memakai warna brand Cloudflare (`#F38020` dan `#FBA94C`) supaya langsung dikenali sebagai layanan Cloudflare, bukan tercampur dengan ikon outline React/TypeScript/Vite. Ikon ini dirender oleh `StackIcon.tsx`, sementara nama teknologinya tetap tersedia lewat tooltip dan pembaca layar.
+Ikon-ikon itu memakai warna brand Cloudflare (`#F38020` dan `#FBA94C`) supaya langsung dikenali sebagai layanan Cloudflare, bukan tercampur dengan ikon outline React/TypeScript/Vite. Ikon **D1** masih tersedia dari rencana awal, tetapi database backend sekarang direncanakan **PostgreSQL**, jadi D1 tidak dipakai. **R2** tetap relevan sebagai object storage S3-compatible untuk media. Ikon **Go** dan **PostgreSQL** sudah tersedia dengan label `Go` dan `PG`. Ikon ini dirender oleh `StackIcon.tsx`, sementara nama teknologinya tetap tersedia lewat tooltip dan pembaca layar.
 
 ### Kenapa folder paket dipisah jadi `packages/content` dan `packages/ui`?
 
@@ -53,7 +57,7 @@ Sebelumnya semua gaya landing page berkumpul di satu file `home.css` sepanjang l
 
 ### Bagaimana cara deploy kalau saya cuma punya repo hasil fork?
 
-Gunakan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang sudah disiapkan di repo ini. Cukup pasang `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` di Secrets repo fork milikmu, lalu setiap perubahan yang lolos PR dan di-merge ke `main` akan otomatis ter-deploy ke Cloudflare Workers. Penjelasan lengkapnya ada di [09: Deployment & CI/CD](09-deployment.md).
+Gunakan workflow GitHub Actions (`.github/workflows/deploy.yml`) yang sudah disiapkan di repo ini. Cukup pasang `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` di Secrets repo fork milikmu, lalu setiap perubahan yang lolos PR dan di-merge ke `main` akan otomatis men-deploy frontend ke Cloudflare Workers. Backend Go (Fase 2) di-deploy terpisah sebagai container/binary dengan PostgreSQL dan media S3-compatible; penjelasan lengkapnya ada di [09: Deployment & CI/CD](09-deployment.md).
 
 ### Bagaimana kalau halaman roadmap, blog, proyek, atau Playground 404 saat di-refresh?
 

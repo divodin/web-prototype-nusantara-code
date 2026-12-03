@@ -2,7 +2,7 @@ import type { PlaygroundFile } from "@ncode/content";
 import {
   packageNameFromSpecifier,
   readDependencyGroups,
-} from "./dependencies";
+} from "../dependencies";
 import {
   applyDependencyGroups,
   asDependencyMap,
@@ -10,33 +10,10 @@ import {
   parsePackageSpec,
   readPackageFile,
   writePackageFile,
-} from "./packageJson";
-import type { PackageSpec } from "./packageJson";
-import type { TerminalOutput } from "./types";
-
-const MAX_OUTPUT = 4000;
-
-export interface TerminalResult {
-  lines: TerminalOutput[];
-  files?: PlaygroundFile[];
-  clear?: boolean;
-}
-
-const HELP_LINES = [
-  "Perintah yang tersedia:",
-  "  npm install <paket...>        tambah dependency",
-  "  npm install -D <paket...>     tambah devDependency",
-  "  npm uninstall <paket...>      hapus dependency",
-  "  npm ls                        lihat dependency terpasang",
-  "  npm run <script>              lihat info script package.json",
-  "  cat <file>                    tampilkan isi file proyek",
-  "  ls                            daftar file proyek",
-  "  pwd                           lokasi proyek",
-  "  clear                         bersihkan terminal",
-  "  help                          tampilkan bantuan ini",
-  "",
-  "Dependency dipasang secara lokal: package.json disimpan di localStorage dan versinya dipakai preview lewat esm.sh.",
-];
+} from "../packageJson";
+import type { PackageSpec } from "../packageJson";
+import type { TerminalOutput } from "../types";
+import type { TerminalResult } from "./types";
 
 function listDependencies(files: PlaygroundFile[]): TerminalResult {
   const { dependencies, devDependencies } = readDependencyGroups(files);
@@ -216,48 +193,6 @@ function uninstallPackages(
   };
 }
 
-function listFiles(files: PlaygroundFile[]): TerminalResult {
-  if (files.length === 0) {
-    return { lines: [{ kind: "muted", text: "Proyek belum punya file." }] };
-  }
-
-  return {
-    lines: files.map((file) => ({
-      kind: "output" as const,
-      text: file.path,
-    })),
-  };
-}
-
-function catFile(args: string[], files: PlaygroundFile[]): TerminalResult {
-  const path = args[0];
-
-  if (!path) {
-    return { lines: [{ kind: "error", text: "Gunakan: cat <file>" }] };
-  }
-
-  const file = files.find((item) => item.path === path);
-
-  if (!file) {
-    return {
-      lines: [{ kind: "error", text: `File tidak ditemukan: ${path}` }],
-    };
-  }
-
-  const content = file.content.slice(0, MAX_OUTPUT);
-
-  return {
-    lines: [
-      {
-        kind: "output",
-        text:
-          content +
-          (file.content.length > MAX_OUTPUT ? "\n… (dipotong)" : ""),
-      },
-    ],
-  };
-}
-
 function runScript(
   args: string[],
   files: PlaygroundFile[]
@@ -303,7 +238,7 @@ function runScript(
   };
 }
 
-function npmCommand(
+export function npmCommand(
   args: string[],
   files: PlaygroundFile[],
   projectTitle: string
@@ -355,51 +290,6 @@ function npmCommand(
           {
             kind: "error",
             text: `Perintah npm "${subcommand}" belum didukung. Coba npm install, npm uninstall, atau npm ls.`,
-          },
-        ],
-      };
-  }
-}
-
-export function runTerminalCommand(
-  input: string,
-  files: PlaygroundFile[],
-  projectTitle: string
-): TerminalResult {
-  const trimmed = input.trim();
-
-  if (!trimmed) {
-    return { lines: [] };
-  }
-
-  const [command, ...args] = trimmed.split(/\s+/);
-
-  switch (command) {
-    case "help":
-    case "?":
-      return {
-        lines: HELP_LINES.map((text) => ({ kind: "output", text })),
-      };
-    case "clear":
-    case "cls":
-      return { lines: [], clear: true };
-    case "npm":
-      return npmCommand(args, files, projectTitle);
-    case "ls":
-    case "dir":
-      return listFiles(files);
-    case "cat":
-      return catFile(args, files);
-    case "pwd":
-      return {
-        lines: [{ kind: "output", text: "/playground" }],
-      };
-    default:
-      return {
-        lines: [
-          {
-            kind: "error",
-            text: `Perintah "${command}" tidak dikenal. Ketik help untuk daftar perintah.`,
           },
         ],
       };

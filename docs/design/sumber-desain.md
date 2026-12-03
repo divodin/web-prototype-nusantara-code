@@ -62,7 +62,7 @@ Ikon UI/UX dan Android sempat memakai placeholder bentuk sederhana. Sekarang del
 | `step-android-03.svg` | `assets/arsip/Vector 5.svg` |
 | `step-android-04.svg` | `assets/arsip/Group 9.svg` |
 
-Ikon stack proyek tidak memakai file gambar terpisah. `StackIcon.tsx` merender SVG inline; React/TypeScript/Vite memakai gaya outline, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand supaya mudah dibedakan.
+Ikon stack proyek tidak memakai file gambar terpisah. `StackIcon.tsx` merender SVG inline; React/TypeScript/Vite memakai gaya outline, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand supaya mudah dibedakan. Ikon D1 dipertahankan dari rencana awal, tetapi database backend sekarang direncanakan PostgreSQL; ikon Go dan PostgreSQL sudah tersedia dengan label `Go` dan `PG`.
 
 ## Identitas visual yang dijaga
 

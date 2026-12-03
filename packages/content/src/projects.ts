@@ -15,8 +15,8 @@ export const projects: ProjectItem[] = [
     progress: 78,
     missingFeatures: [
       "Penyimpanan dan berbagi snippet Playground lewat tautan (/playground/:id)",
-      "CMS dan halaman admin untuk moderasi ide tanpa pull request",
-      "Unggah screenshot proyek lewat Cloudflare R2",
+      "CMS dan halaman admin (Golang + PostgreSQL) untuk moderasi ide tanpa pull request",
+      "Unggah screenshot proyek lewat object storage S3-compatible (R2/MinIO)",
     ],
     stack: ["React", "TypeScript", "Vite", "Cloudflare Workers"],
     contributors: [

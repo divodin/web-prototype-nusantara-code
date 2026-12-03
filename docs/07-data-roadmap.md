@@ -41,7 +41,7 @@ contact: {
 
 - **Saat `channelUrl` masih kosong (`""`):** pengunjung bisa memilih topik lalu menyalin draf pesan yang siap ditempel ke admin/pengurus, dan di layar tampil keterangan jujur bahwa tautan langsung segera ditambahkan.
 - **Kalau tautan Discord, grup WhatsApp, GitHub Discussions, atau Google Form sudah siap:** cukup isi `channelUrl` di `packages/content/src/site.ts` (contoh: `channelUrl: "https://discord.gg/kode-undangan"`). Tombol kontak di `Contact.tsx` otomatis berubah menjadi tautan menuju kanal tersebut tanpa perlu menyentuh komponen React.
-- Jika nantinya kanal kontak diganti form backend lewat CMS/Cloudflare Workers, komponen `Contact.tsx` bisa langsung mengirim request ke endpoint Worker di repo yang sama.
+- Jika nantinya kanal kontak diganti form backend lewat CMS/API Golang, komponen `Contact.tsx` bisa langsung mengirim request ke endpoint `/api/contact` yang dilayani `apps/api`.
 
 ## Menambah atau mengedit catatan blog
 
@@ -170,7 +170,24 @@ interface PlaygroundTemplate {
 
 - Setiap proyek otomatis mendapat draf `localStorage` dengan kunci `ncode-playground:v2:project:<id>` (draf lama v1 dimigrasikan otomatis).
 - Menambah template baru cukup membuat file modul di `packages/content/src/playgrounds/` lalu mendaftarkannya di `playgrounds/index.ts`.
-- Playground saat ini berjalan 100% di browser (termasuk bundel TS/React lewat `esbuild-wasm` dan dependency `package.json` lewat `esm.sh`). Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih menunggu tahap API/D1.
+- Playground saat ini berjalan 100% di browser (termasuk bundel TS/React lewat `esbuild-wasm` dan dependency `package.json` lewat `esm.sh`). Penyimpanan snippet ke server dan tautan berbagi `/playground/:id` masih menunggu tahap **API Go + PostgreSQL** (Fase 2).
+
+## Rencana penyimpanan di PostgreSQL (Fase 2)
+
+Selama Fase 1, semua data di atas tetap berupa file TypeScript di `packages/content`. Saat backend Golang aktif, data dinamis akan dipindahkan bertahap ke **PostgreSQL**:
+
+| Data | Rencana tabel | Catatan |
+| --- | --- | --- |
+| Ide | `ideas` | Ditambah `moderation_status` dan `created_at`/`updated_at` |
+| Proyek | `projects` + `project_contributors` | Stack dan deskripsi disimpan sebagai `jsonb`/tabel turunan |
+| Artikel | `articles` | `sections` disimpan sebagai `jsonb` |
+| Playground | `playgrounds` | `files` disimpan sebagai `jsonb`, diakses lewat `/playground/:id` |
+| Pengaturan situs | `site_settings` | Key-value untuk `contact_channel_url` dan pengumuman |
+| Maintainer | `maintainers` | Daftar username GitHub yang boleh mengakses `/admin` |
+
+Gambar sampul dan screenshot **tidak** disimpan di PostgreSQL; file biner masuk ke object storage **S3-compatible** (Cloudflare R2 di produksi, MinIO saat lokal), sedangkan database hanya menyimpan key/URL-nya.
+
+Detail kolom, relasi, constraint, dan ERD Mermaid ada di [13: Skema database & ERD](13-skema-database.md).
 
 ## Aturan penulisan konten
 

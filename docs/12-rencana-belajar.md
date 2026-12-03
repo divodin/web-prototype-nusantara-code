@@ -57,7 +57,17 @@ Latihan:
 
 ## Ide pengembangan lanjutan untuk proyek tim
 
-- Mengisi `site.contact.channelUrl` dengan link komunitas aktif atau menghubungkan form kontak ke Worker API.
-- Menambahkan backend CMS sederhana di Cloudflare Workers (D1 + R2) agar catatan blog dan roadmap bisa dikelola dinamis.
+- Mengisi `site.contact.channelUrl` dengan link komunitas aktif atau menghubungkan form kontak ke endpoint `/api/contact` di backend Go.
+- Menambahkan backend CMS sederhana dengan **Golang + PostgreSQL** dan object storage **S3-compatible** (R2/MinIO) agar catatan blog dan roadmap bisa dikelola dinamis.
 - Menambahkan unit test untuk logika tab carousel di `Discover.tsx`, hook `useRevealInOut`, dan helper pencarian data.
 - Menambahkan gambar responsif (`srcset`) atau format WebP untuk aset ilustrasi berukuran besar.
+
+## Latihan tambahan: mulai backend Golang (opsional, Fase 2)
+
+Kalau kamu ingin ikut menyiapkan backend:
+
+1. Pasang **Go 1.22+** dan pastikan `go version` berjalan.
+2. Pelajari dasar `net/http`, `context`, dan penanganan error di Go sebelum menyentuh `apps/api`.
+3. Saat `apps/api` sudah ada, jalankan `go run ./cmd/api`, lalu coba `GET /healthz`.
+4. Pelajari satu query PostgreSQL dengan parameter binding (jangan menggabung string SQL).
+5. Baca [09: Deployment & CI/CD](09-deployment.md) untuk memahami cara backend Go di-deploy terpisah dari frontend Cloudflare.

@@ -39,9 +39,9 @@ Pakai awalan nama branch yang jelas menggambarkan isinya:
 | --- | --- | --- |
 | `feat/` | Fitur atau halaman baru | `feat/roadmap-data-science` |
 | `fix/` | Perbaikan bug atau tampilan | `fix/hero-padding-laptop` |
-| `docs/` | Pembaruan dokumentasi | `docs/panduan-cloudflare` |
+| `docs/` | Pembaruan dokumentasi | `docs/panduan-deployment` |
 | `refactor/` | Merapikan kode tanpa mengubah hasil | `refactor/pecah-css-section` |
-| `chore/` | Konfigurasi, CI/CD, dependensi | `chore/setup-wrangler` |
+| `chore/` | Konfigurasi, CI/CD, dependensi | `chore/setup-deploy` |
 
 Contoh membuat branch:
 
@@ -59,6 +59,14 @@ npm run check
 
 Kalau masih ada error TypeScript atau build, bereskan dulu sebelum di-commit.
 
+Kalau perubahanmu menyentuh backend Golang (setelah Fase 2 dimulai), jalankan juga dari `apps/api`:
+
+```bash
+gofmt -w .
+go vet ./...
+go test ./...
+```
+
 ### 4. Format pesan commit
 
 Gunakan format singkat yang langsung menjelaskan hasilnya:
@@ -72,7 +80,7 @@ Contoh:
 ```text
 feat(content): tambah artikel panduan proyek pertama
 fix(hero): beri jarak horizontal di layar laptop
-docs(deploy): jelaskan alur github actions ke cloudflare workers
+docs(deploy): jelaskan alur github actions untuk frontend dan backend go
 ```
 
 ### 5. Push dan buka Pull Request ke `main`
@@ -81,7 +89,7 @@ docs(deploy): jelaskan alur github actions ke cloudflare workers
 git push -u origin feat/roadmap-data-science
 ```
 
-Buka Pull Request dari branch barumu menuju `main` (baik di repo yang sama maupun dari forkmu). GitHub Actions (`.github/workflows/ci.yml`) akan otomatis menjalankan `npm run check` pada PR tersebut.
+Buka Pull Request dari branch barumu menuju `main` (baik di repo yang sama maupun dari forkmu). GitHub Actions (`.github/workflows/ci.yml`) akan otomatis menjalankan `npm run check` pada PR tersebut. Setelah backend Go ada, CI juga menjalankan `go vet` dan `go test` di `apps/api`.
 
 ## Mengisi deskripsi Pull Request
 
@@ -97,10 +105,11 @@ Supaya reviewer cepat paham konteksnya, isi template PR dengan jelas:
 Reviewer membaca kode sekaligus mencoba aplikasinya jika perlu. Hal yang biasanya dicek:
 
 - perubahan sesuai tujuan PR dan tidak melebar ke mana-mana,
-- file diletakkan di tempat yang semestinya (konten di `packages/content`, komponen umum di `packages/ui`, styling di file CSS section yang tepat),
+- file diletakkan di tempat yang semestinya (konten di `packages/content`, komponen umum di `packages/ui`, styling di file CSS section yang tepat, kode backend di `apps/api`),
 - tampilan aman di desktop, laptop (`1366px`), dan mobile (`390px`/`320px` bila menyentuh navigasi),
 - data ide/proyek tetap jujur: `progress`, `missingFeatures`, dan `stage` sesuai kondisi sebenarnya,
 - perubahan Playground tidak membuka akses ke sesi aplikasi (iframe tetap `sandbox` tanpa `allow-same-origin`),
+- kalau menyentuh backend Go: query PostgreSQL memakai parameter binding, sesi tetap `HttpOnly`, dan `go vet`/`go test` hijau,
 - pengecekan `npm run check` di CI hijau.
 
 Saat memberi atau menerima masukan:
@@ -115,6 +124,7 @@ Saat memberi atau menerima masukan:
 - **React:** satu komponen satu tanggung jawab, hook selalu di level teratas komponen, pakai `key` yang stabil (bukan indeks array).
 - **CSS:** manfaatkan variabel di `tokens.css`, ikuti pola BEM, hindari `!important`, dan tulis style di file area yang sesuai.
 - **Konten:** pisahkan semua teks di `packages/content`, jangan campur JSX ke dalam data konten.
+- **Go (backend, Fase 2):** jalankan `gofmt`, gunakan `context.Context` pada handler/database, tangani error secara eksplisit, dan jangan menaruh secret di kode atau `go.mod`.
 
 ## Definisi selesai (Definition of Done)
 
@@ -122,6 +132,7 @@ Sebuah pekerjaan siap di-merge ke `main` kalau:
 
 - [ ] Dikerjakan di branch baru (bukan langsung ke `main`).
 - [ ] `npm run check` lolos secara lokal dan di CI Pull Request.
+- [ ] Kalau menyentuh backend Go: `gofmt`, `go vet ./...`, dan `go test ./...` lolos di `apps/api`.
 - [ ] Tampilan sudah dicek di laptop/desktop dan mobile jika menyentuh UI.
 - [ ] Tidak ada `console.log` atau file sementara yang ikut ter-commit.
 - [ ] Dokumentasi diperbarui jika struktur, data, rute, atau cara pakai ikut berubah.

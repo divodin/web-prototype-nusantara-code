@@ -38,7 +38,8 @@
   .pg-topbar {
     gap: 8px;
     height: 46px;
-    padding: 0 8px;
+    padding: 0 max(8px, env(safe-area-inset-right)) 0
+      max(8px, env(safe-area-inset-left));
   }
 
   .pg-topbar__project {
@@ -113,7 +114,7 @@
     cursor: pointer;
   }
 
-  .pg-mobile-tabs button[aria-selected="true"],
+  .pg-mobile-tabs button[aria-pressed="true"],
   .pg-mobile-tabs button.is-open {
     border-bottom-color: var(--blue);
     color: var(--blue-text);
@@ -314,7 +315,10 @@
   }
 
   .pg-status {
-    height: 28px;
+    height: auto;
+    min-height: 28px;
+    padding: 0 max(8px, env(safe-area-inset-right))
+      env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
     font-size: 10.5px;
   }
 
@@ -324,7 +328,44 @@
   }
 
   .pg-toast {
-    bottom: 40px;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Tablet split: keep editor and preview visible together on the Kode tab,
+   and put the editor above the panel on the Panel tab. */
+@media (min-width: 700px) and (max-width: 900px) and (min-height: 560px) {
+  .pg-shell[data-mobile-view="code"] .pg-editrow {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pg-shell[data-mobile-view="code"] .pg-editorpane {
+    flex: 1 1 45%;
+    min-height: 180px;
+  }
+
+  .pg-shell[data-mobile-view="code"] .pg-preview {
+    display: flex;
+    flex: 1 1 55%;
+    min-height: 200px;
+    border-top: 1px solid var(--border-line);
+  }
+
+  .pg-shell[data-mobile-view="console"] .pg-editrow {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+
+  .pg-shell[data-mobile-view="console"] .pg-preview {
+    display: none;
+  }
+
+  .pg-shell[data-mobile-view="console"] .pg-panel {
+    flex: 0 0 clamp(200px, 42%, 360px);
+    height: auto !important;
+    border-top: 1px solid var(--border-line);
   }
 }
 
@@ -343,6 +384,18 @@
 
   .pg-preview__actions {
     gap: 2px;
+  }
+
+  .pg-panel__tab {
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .pg-panel__count {
+    min-width: 14px;
+    padding: 0 3px;
+    font-size: 8.5px;
   }
 
   .pg-switch span {
@@ -370,5 +423,22 @@
 
   .pg-dialog__button {
     min-height: 42px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pg-mobile-tabs button {
+    gap: 4px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+
+  .pg-panel__tab {
+    gap: 3px;
+    padding: 0 5px;
+  }
+
+  .pg-panel__tab > svg {
+    display: none;
   }
 }

@@ -1,8 +1,6 @@
 import { playgrounds } from "@ncode/content";
-import type { OnMount } from "@monaco-editor/react";
 import { cx } from "@ncode/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { editor as MonacoEditor } from "monaco-editor";
+import { useMemo, useState } from "react";
 import { ActivityBar } from "../components/playground/ActivityBar";
 import { BottomPanel } from "../components/playground/BottomPanel";
 import { Dialog } from "../components/playground/Dialog";
@@ -15,27 +13,20 @@ import { PreviewPane } from "../components/playground/PreviewPane";
 import { SearchPanel } from "../components/playground/SearchPanel";
 import { StatusBar } from "../components/playground/StatusBar";
 import { Toast } from "../components/playground/Toast";
-import type { ToastMessage } from "../components/playground/Toast";
 import { useDialog } from "../hooks/useDialog";
+import { useEditorWorkspace } from "../hooks/useEditorWorkspace";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { usePlaygroundShortcuts } from "../hooks/usePlaygroundShortcuts";
 import { usePlaygroundUi } from "../hooks/usePlaygroundUi";
 import { usePreviewRunner } from "../hooks/usePreviewRunner";
 import { useProjectActions } from "../hooks/useProjectActions";
+import { useProjectPersistence } from "../hooks/useProjectPersistence";
 import { useTerminal } from "../hooks/useTerminal";
 import { useTheme } from "../hooks/useTheme";
+import { useToast } from "../hooks/useToast";
 import { createInitialProject, describeLanguage } from "../playground/helpers";
-import { monaco } from "../playground/monaco";
 import "../styles/playground.css";
-import { rememberLastProject, saveProject } from "../playground/storage";
 import type { ProjectDraft } from "../playground/types";
-import { isMobileViewport } from "../playground/viewport";
-
-interface PendingJump {
-  path: string;
-  line: number;
-  column: number;
-}
 
 export function PlaygroundPage() {
   usePageMeta(
@@ -45,18 +36,7 @@ export function PlaygroundPage() {
 
   const { theme, toggleTheme } = useTheme();
   const [project, setProject] = useState<ProjectDraft>(createInitialProject);
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
-  const [savedAt, setSavedAt] = useState(() => new Date());
-  const [cursor, setCursor] = useState({ line: 1, column: 1 });
-  const [pendingJump, setPendingJump] = useState<PendingJump | null>(null);
-  const [editorReady, setEditorReady] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-
-  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
-  const toastTimerRef = useRef<number | undefined>(undefined);
-  const activeRef = useRef(true);
-  const projectRef = useRef(project);
-  projectRef.current = project;
+  const { toast, showToast, closeToast } = useToast();
 
   const {
     prefs,
@@ -110,6 +90,25 @@ export function PlaygroundPage() {
   const { request: dialogRequest, openPrompt, openConfirm, closeDialog } =
     useDialog();
 
+  const { saveState, saveNow, saveLabel } = useProjectPersistence(
+    project,
+    showToast
+  );
+
+  const {
+    cursor,
+    updateFileContent,
+    openFile,
+    closeTab,
+    jumpTo,
+    handleEditorMount,
+  } = useEditorWorkspace({
+    project,
+    setProject,
+    setMobileView,
+    setSidebarOpen,
+  });
+
   const activeFile =
     project.files.find((file) => file.path === project.activePath) ??
     project.files[0];
@@ -123,15 +122,6 @@ export function PlaygroundPage() {
     []
   );
   const isCustomProject = !templateIds.has(project.id);
-
-  const showToast = useCallback(
-    (message: string, tone: "info" | "error" = "info") => {
-      window.clearTimeout(toastTimerRef.current);
-      setToast({ id: Date.now(), message, tone });
-      toastTimerRef.current = window.setTimeout(() => setToast(null), 3400);
-    },
-    []
-  );
 
   const {
     selectTemplate,
@@ -155,94 +145,6 @@ export function PlaygroundPage() {
     setSidebarView,
   });
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(toastTimerRef.current);
-    },
-    []
-  );
-
-  useEffect(() => {
-    activeRef.current = true;
-
-    return () => {
-      activeRef.current = false;
-      window.setTimeout(() => {
-        if (!activeRef.current) {
-          monaco.editor.getModels().forEach((model) => model.dispose());
-        }
-      }, 0);
-    };
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const ok = saveProject(project);
-      setSaveState(ok ? "saved" : "error");
-
-      if (ok) {
-        setSavedAt(new Date());
-      }
-    }, 500);
-
-    setSaveState("saving");
-
-    return () => window.clearTimeout(timer);
-  }, [project]);
-
-  useEffect(() => {
-    const flush = () => saveProject(projectRef.current);
-    window.addEventListener("pagehide", flush);
-    window.addEventListener("beforeunload", flush);
-
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      window.removeEventListener("beforeunload", flush);
-    };
-  }, []);
-
-  useEffect(() => {
-    rememberLastProject(project.id);
-  }, [project.id]);
-
-  useEffect(() => {
-    if (!pendingJump || pendingJump.path !== project.activePath || !editorReady) {
-      return;
-    }
-
-    const editor = editorRef.current;
-
-    if (!editor) {
-      return;
-    }
-
-    const position = {
-      lineNumber: Math.max(1, pendingJump.line),
-      column: Math.max(1, pendingJump.column),
-    };
-
-    editor.setPosition(position);
-    editor.revealPositionInCenter(position, monaco.editor.ScrollType.Smooth);
-    editor.focus();
-    setPendingJump(null);
-  }, [editorReady, pendingJump, project.activePath]);
-
-  const saveNow = useCallback(() => {
-    const ok = saveProject(project);
-    setSaveState(ok ? "saved" : "error");
-
-    if (ok) {
-      setSavedAt(new Date());
-    }
-
-    showToast(
-      ok
-        ? "Draf tersimpan di browser ini."
-        : "Gagal menyimpan draf. Storage penuh atau diblokir.",
-      ok ? "info" : "error"
-    );
-  }, [project, showToast]);
-
   usePlaygroundShortcuts({
     saveNow,
     runCode,
@@ -257,104 +159,6 @@ export function PlaygroundPage() {
     },
     closeSidebar: () => setSidebarOpen(false),
   });
-
-  const updateFileContent = useCallback(
-    (path: string, content: string) => {
-      setProject((current) => ({
-        ...current,
-        files: current.files.map((file) =>
-          file.path === path ? { ...file, content } : file
-        ),
-      }));
-    },
-    []
-  );
-
-  const openFile = useCallback(
-    (path: string) => {
-      setProject((current) => ({
-        ...current,
-        activePath: path,
-        openPaths: current.openPaths.includes(path)
-          ? current.openPaths
-          : [...current.openPaths, path].slice(-12),
-      }));
-      setMobileView("code");
-
-      if (isMobileViewport()) {
-        setSidebarOpen(false);
-      }
-    },
-    [setMobileView, setSidebarOpen]
-  );
-
-  const closeTab = useCallback((path: string) => {
-    setProject((current) => {
-      if (current.openPaths.length <= 1) {
-        return current;
-      }
-
-      const index = current.openPaths.indexOf(path);
-      const nextOpen = current.openPaths.filter((item) => item !== path);
-      const nextActive =
-        current.activePath === path
-          ? nextOpen[Math.min(Math.max(index, 0), nextOpen.length - 1)] ??
-            current.entry
-          : current.activePath;
-
-      return {
-        ...current,
-        openPaths: nextOpen,
-        activePath: nextActive,
-      };
-    });
-  }, []);
-
-  const jumpTo = useCallback(
-    (path: string, line: number, column = 1) => {
-      setProject((current) => ({
-        ...current,
-        activePath: path,
-        openPaths: current.openPaths.includes(path)
-          ? current.openPaths
-          : [...current.openPaths, path].slice(-12),
-      }));
-      setPendingJump({ path, line, column });
-      setMobileView("code");
-
-      if (isMobileViewport()) {
-        setSidebarOpen(false);
-      }
-    },
-    [setMobileView, setSidebarOpen]
-  );
-
-  const handleEditorMount: OnMount = (editor) => {
-    editorRef.current = editor;
-    setEditorReady(true);
-    const position = editor.getPosition();
-
-    if (position) {
-      setCursor({ line: position.lineNumber, column: position.column });
-    }
-
-    editor.onDidChangeCursorPosition((event) => {
-      setCursor({
-        line: event.position.lineNumber,
-        column: event.position.column,
-      });
-    });
-  };
-
-  const saveLabel =
-    saveState === "saving"
-      ? "Menyimpan…"
-      : saveState === "error"
-        ? "Gagal menyimpan"
-        : `Tersimpan ${savedAt.toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}`;
 
   const showBottomPanel = bottomOpen || mobileView === "console";
 
@@ -475,7 +279,7 @@ export function PlaygroundPage() {
           </>
         ) : null}
 
-        <section className="pg-workbench" aria-label="Area kerja">
+        <section className="pg-workbench" id="pg-workbench" aria-label="Area kerja">
           <div className="pg-editrow">
             <EditorPane
               project={project}
@@ -565,7 +369,7 @@ export function PlaygroundPage() {
         onOpenTerminal={openTerminal}
       />
 
-      <Toast toast={toast} onClose={() => setToast(null)} />
+      <Toast toast={toast} onClose={closeToast} />
 
       <Dialog request={dialogRequest} onClose={closeDialog} />
     </div>

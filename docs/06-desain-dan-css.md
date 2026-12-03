@@ -76,7 +76,7 @@ Setiap file CSS mengatur breakpoint-nya sendiri di bagian bawah file agar peruba
 - Ikon SVG pada bagian Tentang Komunitas (`.about__icon`) memakai kotak `40x40px` dengan `padding: 9px` supaya bentuk SVG di dalamnya punya ruang napas dan tidak menempel ke sudut kotak.
 - Gambar latar CSS berada di `apps/web/src/assets`, sedangkan ikon dan ilustrasi komponen `<img>` berada di `apps/web/public/assets` dan diakses lewat `asset()`.
 - Ikon tahap roadmap memakai kotak `64x64px` dengan `object-fit: contain`. Ikon UI/UX dan Android memakai aset asli dari `assets/arsip/`, jadi bentuknya harus tetap dikenali saat diperkecil dan tidak diganti dengan placeholder.
-- Ikon stack proyek memakai tile `40x40px` dengan ikon SVG `20x20px` di dalamnya (`.stack-icons`). React, TypeScript, Vite, dan CodeMirror mengikuti warna teks aksen, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand `#F38020`/`#FBA94C` agar ketiganya langsung terbedakan.
+- Ikon stack proyek memakai tile `40x40px` dengan ikon SVG `20x20px` di dalamnya (`.stack-icons`). React, TypeScript, Vite, dan CodeMirror mengikuti warna teks aksen, sedangkan Cloudflare Workers, D1, dan R2 memakai oranye brand `#F38020`/`#FBA94C` agar ketiganya langsung terbedakan. Ikon **Go** dan **PostgreSQL** memakai warna teks aksen dengan label singkat `Go` dan `PG` agar tetap terbaca di mode terang/gelap.
 
 ## Status, progres, dan badge
 

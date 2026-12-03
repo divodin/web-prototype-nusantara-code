@@ -23,7 +23,7 @@ export function MobileTabs({
   const panelBadge = errorCount > 0 ? errorCount : logCount;
 
   return (
-    <div className="pg-mobile-tabs" role="tablist" aria-label="Tampilan playground">
+    <div className="pg-mobile-tabs" role="group" aria-label="Tampilan playground">
       <button
         className={sidebarOpen ? "is-open" : undefined}
         type="button"
@@ -36,8 +36,8 @@ export function MobileTabs({
       </button>
       <button
         type="button"
-        role="tab"
-        aria-selected={!sidebarOpen && mobileView === "code"}
+        aria-pressed={!sidebarOpen && mobileView === "code"}
+        aria-controls="pg-workbench"
         onClick={() => onView("code")}
       >
         <Icon name="code" size={15} />
@@ -45,8 +45,8 @@ export function MobileTabs({
       </button>
       <button
         type="button"
-        role="tab"
-        aria-selected={!sidebarOpen && mobileView === "preview"}
+        aria-pressed={!sidebarOpen && mobileView === "preview"}
+        aria-controls="pg-workbench"
         onClick={() => onView("preview")}
       >
         <Icon name="eye" size={15} />
@@ -54,8 +54,8 @@ export function MobileTabs({
       </button>
       <button
         type="button"
-        role="tab"
-        aria-selected={!sidebarOpen && mobileView === "console"}
+        aria-pressed={!sidebarOpen && mobileView === "console"}
+        aria-controls="pg-workbench"
         onClick={onOpenPanel}
       >
         <Icon name="terminal" size={15} />
